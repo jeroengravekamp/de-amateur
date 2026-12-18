@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Amateur</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f2f5f2; color: #1d2b1d; }
+  header { background: #1f7a3d; color: white; padding: 16px; text-align: center; position: relative; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; font-size: 14px; opacity: .9; }
+  main { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .club { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .club:hover { background: #eef7f0; }
+  .naam { font-weight: 600; }
+  .klein { font-size: 13px; color: #5a6b5a; }
+  input[type=text], input[type=email], input[type=password], textarea { width: 100%; padding: 10px; border: 1px solid #b9c7b9; border-radius: 8px; font-size: 16px; font-family: inherit; }
+  button { font-size: 16px; padding: 10px 16px; border-radius: 8px; border: none; cursor: pointer; background: #1f7a3d; color: white; }
+  button.licht { background: #e3ece3; color: #1d2b1d; }
+  button.link { background: none; color: #1f7a3d; text-decoration: underline; padding: 10px 0; }
+  .rij { display: flex; gap: 8px; margin-bottom: 8px; }
+  .rij input { flex: 1; }
+  .vraag { margin: 8px 0 4px; font-weight: 700; font-size: 20px; }
+  .sterren { display: flex; justify-content: center; margin: 24px 0; }
+  .sterren button { background: none; color: #c9d3c9; font-size: 48px; padding: 0 5px; line-height: 1; }
+  .sterren button.aan { color: #f5b301; }
+  .keuze { display: flex; gap: 12px; margin: 24px 0; }
+  .keuze button { flex: 1; background: #e3ece3; color: #1d2b1d; padding: 16px; font-size: 18px; }
+  .keuze button.aan { background: #1f7a3d; color: white; }
+  .voortgang { height: 6px; background: #e3ece3; border-radius: 3px; margin: 12px 0 16px; overflow: hidden; }
+  .voortgang div { height: 100%; background: #1f7a3d; }
+  .onder { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .score { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eef2ee; }
+  .bedankt { background: #e3f4e8; color: #14532d; font-weight: 600; }
+  h2 { margin-top: 0; }
+  .verborgen { display: none; }
+  .info { background: #e3f4e8; box-shadow: none; }
+  .info p { margin: 0 0 10px; line-height: 1.5; }
+  .wedkaart { background: none; box-shadow: none; padding: 0; margin-bottom: 16px; }
+  .wedkop { display: flex; align-items: center; gap: 10px; margin: 4px 2px 10px; }
+  .wedkop h2 { margin: 0; font-size: 20px; }
+  .wedkop .teller { background: #1f7a3d; color: white; border-radius: 999px; font-size: 13px; font-weight: 700; padding: 2px 10px; }
+  .wedkop .live { background: #f5b301; color: #1d2b1d; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 3px 10px; text-transform: uppercase; letter-spacing: .5px; }
+  .ticket { display: flex; align-items: stretch; background: white; border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.12); border-left: 6px solid #1f7a3d; }
+  .ticket.uit { border-left-color: #2b5f9e; }
+  .ticket.nu { box-shadow: 0 4px 14px rgba(245,179,1,.55); outline: 2px solid #f5b301; }
+  .ticket .datumblok { min-width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 6px; background: #f2f5f2; border-right: 2px dashed #dde5dd; }
+  .ticket .dagnr { font-size: 26px; font-weight: 800; line-height: 1; color: #14532d; }
+  .ticket.uit .dagnr { color: #2b5f9e; }
+  .ticket .maand { font-size: 12px; text-transform: uppercase; color: #5a6b5a; margin-top: 3px; font-weight: 600; }
+  .ticket .inhoud { flex: 1; min-width: 0; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .ticket .tegen { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .ticket .badge { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: white; background: #1f7a3d; border-radius: 6px; padding: 2px 8px; }
+  .ticket.uit .badge { background: #2b5f9e; }
+  .ticket .actie { display: flex; align-items: center; padding: 0 12px 0 0; }
+  .ticket .beoordeelw { background: #f5b301; color: #1d2b1d; font-weight: 700; font-size: 15px; padding: 12px 14px; white-space: nowrap; }
+  .ticket .wachtend { font-size: 12px; color: #5a6b5a; max-width: 96px; text-align: right; line-height: 1.3; }
+  #startbeoordeel { position: fixed; inset: 0; background: #f2f5f2; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #startbeoordeel .kaart { background: white; border-radius: 16px; padding: 28px 22px; max-width: 420px; width: 100%; box-shadow: 0 4px 16px rgba(0,0,0,.15); border-top: 6px solid #1f7a3d; text-align: center; }
+  #startbeoordeel .knoppen { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  #startbeoordeel .knoppen button { padding: 14px; font-size: 17px; }
+  .opties { border: 1px solid #b9c7b9; border-radius: 8px; margin-top: 6px; max-height: 280px; overflow-y: auto; background: white; }
+  .optie { padding: 14px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #eef2ee; }
+  .optie:last-child { border-bottom: none; }
+  .optie:hover { background: #eef7f0; }
+  .optie.nieuw { color: #1f7a3d; font-weight: 600; }
+  #menuknop { position: absolute; left: 0; z-index: 6; top: 50%; transform: translateY(-50%); background: none; color: white; font-size: 32px; padding: 14px 20px; min-width: 64px; min-height: 64px; line-height: 1; }
+  #menuachter { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 7; }
+  #menu { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; background: white; box-shadow: 2px 0 8px rgba(0,0,0,.2); padding: 16px 12px; z-index: 8; transform: translateX(-100%); transition: transform .25s; }
+  #menu.open { transform: none; }
+  #menu .menukop { font-weight: 700; font-size: 18px; color: #1f7a3d; padding: 8px 12px 16px; }
+  #menu button { display: block; width: 100%; text-align: left; background: none; color: #1d2b1d; padding: 14px 12px; margin-bottom: 4px; border-radius: 8px; font-size: 17px; }
+  #menu button.actief { background: #e3f4e8; color: #14532d; font-weight: 700; }
+  @media (min-width: 900px) {
+    body { padding-left: 240px; }
+    #menu { transform: none; box-shadow: none; border-right: 1px solid #dde5dd; z-index: 5; }
+    #menuknop, #menuachter { display: none; }
+  }
+  footer { max-width: 600px; margin: 0 auto; padding: 8px 16px 32px; font-size: 13px; color: #5a6b5a; line-height: 1.5; }
+  footer { text-align: center; }
+  footer button.link { font-size: 13px; padding: 0; }
+  #menu .scheiding { border-top: 1px solid #dde5dd; margin: 12px 0; }
+  .opmerking { margin: 10px 0; padding: 10px 12px; background: #f6f9f6; border-radius: 8px; }
+  .opmerking p { margin: 0 0 4px; }
+  button.meld { background: none; color: #5a6b5a; text-decoration: underline; font-size: 13px; padding: 2px 0; }
+  .gemeld { font-size: 13px; color: #5a6b5a; font-style: italic; }
+  .mijn { border-top: 1px solid #eef2ee; padding: 12px 0; }
+  .mijn:first-of-type { border-top: none; }
+  .groep { border: 1px solid #dde5dd; border-radius: 10px; padding: 4px 12px 0; margin-top: 12px; }
+  .groep summary { cursor: pointer; list-style: none; }
+  .groep .groepnaam { justify-content: flex-start !important; align-items: center !important; text-align: left; padding: 16px 0 !important; min-height: 56px; }
+  .groep summary::-webkit-details-marker { display: none; }
+  .groep[open] summary { border-bottom: 1px solid #eef2ee; margin-bottom: 4px; }
+  .groep .groepnaam { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 2px; font-weight: 700; }
+  .antwoord { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 3px 0; }
+  .antwoord span:first-child { color: #5a6b5a; }
+  .mijn .rij2 { display: flex; gap: 8px; margin-top: 8px; }
+  .mijn button { padding: 8px 14px; font-size: 14px; }
+  button.gevaar { background: #fbe9ec; color: #b00020; }
+  #datumregel { margin: 2px 0 0; font-size: 12px; opacity: .8; }
+  .dagkop { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: 12px; font-weight: 600; color: #5a6b5a; text-align: center; margin-bottom: 4px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 3px; }
+  .dag { min-height: 62px; border: 1px solid #dde5dd; border-radius: 6px; padding: 3px; background: #fafcfa; min-width: 0; cursor: pointer; }
+  .dag.leeg { border: none; background: none; }
+  .dag .nr { font-size: 12px; color: #5a6b5a; }
+  .dag.vandaag { border: 2px solid #1f7a3d; background: #e3f4e8; }
+  .over { outline: 2px dashed #1f7a3d; background: #eef7f0 !important; }
+  .wchip { display: flex; align-items: center; gap: 2px; color: white; border-radius: 5px; padding: 3px 4px; font-size: 10px; margin-top: 3px; min-width: 0; touch-action: none; user-select: none; cursor: grab; }
+  .wchip.klaar { touch-action: auto; cursor: pointer; }
+  .wchip.thuis { background: #1f7a3d; }
+  .wchip.uit { background: #2b5f9e; }
+  .wchip.klaar { background: #7d8d7d; }
+  .wchip.gekozen { outline: 3px solid #f5b301; }
+  .wchip .naam2 { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .dag .wchip { flex-wrap: wrap; justify-content: space-between; row-gap: 1px; }
+  .dag .wchip .naam2 { flex: 1 1 100%; }
+  .selectie { background: #fff7dd; }
+  .selectie .rij2 { display: flex; gap: 8px; margin-top: 10px; }
+  .ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .9; margin: 0; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .kalnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .kalnav button { padding: 6px 14px; }
+  .kalnav b { text-transform: capitalize; }
+  .tegels { display: flex; gap: 8px; margin: 10px 0; }
+  .tegels button { flex: 1; background: #e3ece3; color: #1d2b1d; padding: 12px; }
+  .tegels button.aan { background: #1f7a3d; color: white; }
+  #popup, #dagpopup, #bevestig, #wedpopup { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #popup .kaart, #dagpopup .kaart, #bevestig .kaart, #wedpopup .kaart { background: white; border-radius: 14px; padding: 20px; max-width: 360px; width: 100%; }
+  #wedpopup .kaart { padding: 0; max-width: 380px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .wp-kop { padding: 18px 20px 16px; color: white; border-radius: 14px 14px 0 0; }
+  .wp-kop.thuis { background: #1f7a3d; }
+  .wp-kop.uit { background: #2b5f9e; }
+  .wp-kop .badge { display: inline-block; background: rgba(255,255,255,.22); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .wp-kop h2 { margin: 8px 0 2px; font-size: 22px; line-height: 1.2; color: white; }
+  .wp-kop .dat { font-size: 14px; opacity: .9; text-transform: capitalize; }
+  .wp-body { padding: 16px 20px 20px; }
+  .wp-status { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  .wp-status.klaar { background: #e3f3e8; color: #1f7a3d; }
+  .wp-status.open { background: #fff3cf; color: #7a5a00; }
+  .wp-status.later { background: #eef2ee; color: #5a6b5a; }
+  .wp-antw { background: #f5f8f5; border-radius: 10px; padding: 6px 14px; margin-bottom: 14px; }
+  .wp-antw .antwoord { align-items: center; padding: 9px 0; border-top: 1px solid #e3ece3; }
+  .wp-antw .antwoord:first-child { border-top: none; }
+  .wp-antw .antwoord span:last-child { text-align: right; white-space: nowrap; font-weight: 600; }
+  .wp-antw .klein { padding-bottom: 8px; }
+  .wp-acties { display: flex; flex-direction: column; gap: 8px; }
+  .wp-acties.twee { flex-direction: row; }
+  .wp-acties.twee button { flex: 1; }
+  .wp-acties button { width: 100%; padding: 12px 16px; }
+  .wp-verplaats { border-top: 1px solid #e3ece3; margin-top: 16px; padding-top: 14px; }
+  .wp-verplaats label { display: block; font-size: 13px; color: #5a6b5a; margin-bottom: 6px; }
+  .wp-verplaats .rij { margin-bottom: 0; }
+  .wp-verplaats input[type=date] { flex: 1; min-width: 0; padding: 10px; border: 1px solid #b9c7b9; border-radius: 8px; font-size: 16px; font-family: inherit; }
+  .wp-verplaats button { white-space: nowrap; }
+  .minikal { background: #f5f8f5; border-radius: 12px; padding: 10px; }
+  .mk-kop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; text-transform: capitalize; }
+  .mk-nav { background: white; color: #1d2b1d; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .mk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+  .mk-dn { font-size: 11px; font-weight: 700; color: #5a6b5a; text-transform: uppercase; padding: 4px 0; }
+  .mk-dag { background: white; color: #1d2b1d; padding: 0; height: 36px; font-size: 14px; border-radius: 8px; }
+  .mk-dag.vandaag { box-shadow: inset 0 0 0 2px #f5b301; }
+  .mk-dag.huidig { background: #cfe3d3; font-weight: 700; }
+  .mk-dag.gekozen { background: #1f7a3d; color: white; font-weight: 700; }
+  .wp-onder { border-top: 1px solid #e3ece3; margin-top: 16px; padding-top: 14px; }
+  #popup .knoppen, #dagpopup .knoppen, #bevestig .knoppen { display: flex; gap: 8px; margin-top: 14px; }
+  #popup .knoppen button, #dagpopup .knoppen button, #bevestig .knoppen button { flex: 1; }
+  #opening { position: fixed; inset: 0; background: #1f7a3d; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 10; transition: opacity .4s; }
+  #opening h1 { margin: 0; font-size: 44px; }
+  #opening p { margin: 12px 0 0; font-size: 18px; opacity: .9; }
+  #opening.weg { opacity: 0; pointer-events: none; }
+  #toast { position: fixed; left: 12px; right: 12px; bottom: 16px; max-width: 560px; margin: 0 auto; background: #1d2b1d; color: white; padding: 12px 14px; border-radius: 10px; z-index: 60; display: none; font-size: 15px; line-height: 1.4; }
+  #toast.aan { display: block; }
+  .auth label { display: block; margin-top: 12px; font-size: 13px; color: #5a6b5a; }
+  .auth input { margin-top: 4px; }
+  .toonww { display: flex !important; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px !important; color: #1d2b1d !important; }
+  .toonww input { width: auto; margin: 0; }
+  .authmsg { padding: 10px 12px; border-radius: 8px; background: #fbe9ec; color: #b00020; font-size: 14px; margin: 10px 0; line-height: 1.4; }
+  .authmsg.ok { background: #e3f4e8; color: #1f5c32; }
+</style>
+</head>
+<body>
+<div id="opening">
+  <h1>De Amateur</h1>
+  <p>Samen verbeteren we het amateurvoetbal</p>
+</div>
+<header>
+  <button id="menuknop" aria-label="Menu">☰</button>
+  <h1>De Amateur</h1>
+  <p>Samen verbeteren we het amateurvoetbal</p>
+  <p id="datumregel"></p>
+</header>
+<div id="menuachter" class="verborgen"></div>
+<nav id="menu">
+  <div class="menukop">Menu</div>
+  <button data-p="start">Beoordelen</button>
+  <button data-p="wedstrijden">Wedstrijdkalender</button>
+  <button data-p="andere">Andere clubs</button>
+  <button data-p="eigen">Jouw eigen club</button>
+  <button data-p="mijn">Mijn beoordelingen</button>
+  <button data-p="account">Account</button>
+  <button id="menuuitlog">Uitloggen</button>
+  <div class="scheiding"></div>
+  <button data-p="info">Wat is De Amateur?</button>
+  <button data-p="privacy">Privacy</button>
+</nav>
+<main id="app"></main>
+<footer>
+  Je beoordelingen zijn voor andere spelers anoniem. <button class="link" id="privacylink">Lees meer over privacy</button>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ---------- Vragen, een voor een ----------
+const STAPPEN = [
+  { type: "locatie", sleutel: "locatie", titel: "Was het een thuis- of uitwedstrijd?", uitleg: "Gezien vanuit jouw team.", verplicht: true },
+  { type: "sterren", sleutel: "sportiviteit", titel: "Sportiviteit", uitleg: "Hoe gedroegen de tegenstanders zich op en naast het veld?", verplicht: true },
+  { type: "sterren", afhankelijk: true, verplicht: true },   // titel en vraag hangen af van thuis of uit
+  { type: "meer" },
+  { type: "sterren", sleutel: "clubhuis", titel: "Kantine en bar", uitleg: "Sfeer, prijzen, eten", verplicht: false },
+  { type: "sterren", sleutel: "veld", titel: "Veld", uitleg: "Staat van het gras of kunstgras", verplicht: false },
+  { type: "sterren", sleutel: "ontvangst", titel: "Ontvangst", uitleg: "Hoe vriendelijk was de ontvangst bij aankomst?", verplicht: false },
+  { type: "tekst", sleutel: "opmerking", titel: "Nog iets anders?", uitleg: "Bijvoorbeeld het hoogtepunt of een tip voor de club. Blijf feitelijk en beleefd: geen scheldwoorden of beschuldigingen en geen namen van personen. Opmerkingen kunnen worden gemeld en verwijderd." }
+];
+// De derde vraag en de vraag over weer spelen hangen af van thuis of uit
+function stapInfo(i) {
+  const st = STAPPEN[i];
+  if (st.type === "janee") {
+    const thuis = formulier && formulier.locatie === "thuis";
+    return { ...st, titel: thuis ? "Zou je hier weer tegen willen spelen?" : "Zou je hier weer (tegen) willen spelen?" };
+  }
+  if (!st.afhankelijk) return st;
+  if (formulier && formulier.locatie === "thuis") {
+    return { ...st, sleutel: "grensrechter", titel: "Grensrechter en eerlijkheid", uitleg: "Is de wedstrijd eerlijk verlopen?" };
+  }
+  return { ...st, sleutel: "scheids", titel: "Scheidsrechter/grensrechter en eerlijkheid", uitleg: "Is de wedstrijd goed geleid?" };
+}
+
+// Voor de gemiddelden op de clubpagina
+const SCORES = [
+  { sleutel: "sportiviteit", titel: "Sportiviteit" },
+  { sleutel: "grensrechter", titel: "Grensrechter en eerlijkheid", alleenMetData: true },
+  { sleutel: "scheids", titel: "Scheidsrechter/grensrechter en eerlijkheid" },
+  { sleutel: "clubhuis", titel: "Kantine en bar" },
+  { sleutel: "veld", titel: "Veld" },
+  { sleutel: "ontvangst", titel: "Ontvangst" }
+];
+
+// Beoordelingen tellen 12 maanden mee in de resultaten van een club
+const BEWAAR_MAANDEN = 12;
+function actueel(b) {
+  if (!b.datum) return true;
+  const grens = new Date(Date.now());
+  grens.setMonth(grens.getMonth() - BEWAAR_MAANDEN);
+  return b.datum >= grens.getTime();
+}
+function actueleLijst(club) { return club.beoordelingen.filter(actueel); }
+
+// Scores worden pas getoond vanaf dit aantal beoordelingen
+// Scores en opmerkingen zijn zichtbaar vanaf dit aantal beoordelingen
+const MIN_BEOORDELINGEN = 1;
+
+// Maximaal aantal beoordelingen per club per seizoen (augustus t/m juli) en per week
+const MAX_PER_CLUB_PER_SEIZOEN = 2;
+const MAX_PER_WEEK = 2;
+
+// Na het verwijderen van een eigen club kun je precies die club zo lang niet beoordelen
+const BLOKKADE_DAGEN = 90;
+
+// ---------- Gedeelde database (Supabase) ----------
+const SUPABASE_URL = "https://nhsbopqxjhnsqtrniynn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LgpKe6xBucDBVC_Ac4xf3g_heh3hPL0";   // publishable key: mag openbaar zijn, de beveiliging zit in de database
+function kiesOpslag() {
+  try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; } catch (e) {}
+  try { sessionStorage.setItem("_t", "1"); sessionStorage.removeItem("_t"); return sessionStorage; } catch (e) {}
+  const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: k => { delete m[k]; } };
+}
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: kiesOpslag(), storageKey: "de-amateur-sessie" }
+}) : null;
+let gebruiker = null;
+let gast = false;              // doorgaan zonder account: alleen clubs en scores bekijken
+let clubs = [];                // {id, naam, sleutel, beoordelingen: [alle beoordelingen, 12 maanden], mijn: [jouw beoordelingen]}
+let clubIndex = new Map();     // club-id -> club
+let eigenIds = [];             // club-id's van je eigen clubs
+let blokkades = new Map();     // club-id -> tijdstip tot wanneer je die club niet kunt beoordelen
+let wedstrijdenCache = [];
+let gemeldIds = new Set();     // beoordelingen waarvan jij de opmerking hebt gemeld
+let mijnIds = new Set();       // id's van je eigen beoordelingen
+let accountSessie = false;
+
+function toast(tekst) {
+  let d = document.getElementById("toast");
+  if (!d) { d = document.createElement("div"); d.id = "toast"; document.body.appendChild(d); }
+  d.textContent = tekst; d.className = "aan";
+  clearTimeout(d._t); d._t = setTimeout(() => { d.className = ""; }, 6000);
+}
+function foutTekst(e) {
+  const m = (e && e.message) || String(e);
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Geen verbinding met de server. Controleer je internet en probeer het opnieuw.";
+  if (e && e.code === "P0001") return m;
+  if (e && (e.code === "42501" || /permission denied|row-level security/i.test(m))) return gast ? "Dit is alleen mogelijk met een account. Log in of maak een account aan." : "Dit is niet toegestaan. Log opnieuw in en probeer het nog een keer.";
+  return "Er ging iets mis: " + m;
+}
+async function uitvoeren(fn) { try { await fn(); } catch (e) { toast(foutTekst(e)); } }
+
+async function haalAlles(tabel, kolommen, orde) {
+  let alles = [], van = 0;
+  for (;;) {
+    const { data, error } = await sb.from(tabel).select(kolommen).order(orde).range(van, van + 999);
+    if (error) throw error;
+    alles = alles.concat(data);
+    if (data.length < 1000) break;
+    van += 1000;
+  }
+  return alles;
+}
+function nieuweClub(r) { return { id: r.id, naam: r.naam, sleutel: zoekSleutel(r.naam), beoordelingen: [], mijn: [] }; }
+function wedstrijdRij(r) {
+  const c = clubIndex.get(r.club_id);
+  return { id: String(r.id), club: c ? c.naam : "?", club_id: r.club_id, locatie: r.locatie, datum: r.datum, beoordeeld: r.beoordeeld };
+}
+const BEOORDEEL_KOLOMMEN = "id,club_id,locatie,sportiviteit,grensrechter,scheids,clubhuis,veld,ontvangst,opmerking,created_at";
+async function laadReviews() {
+  const [pub, mijn] = await Promise.all([
+    haalAlles("club_beoordelingen", BEOORDEEL_KOLOMMEN, "id"),
+    gebruiker ? haalAlles("reviews", BEOORDEEL_KOLOMMEN + ",wedstrijd_datum", "id") : Promise.resolve([])
+  ]);
+  for (const c of clubs) { c.beoordelingen = []; c.mijn = []; }
+  mijnIds = new Set();
+  const zet = r => {
+    const b = { id: r.id, locatie: r.locatie, opmerking: r.opmerking || "", datum: Date.parse(r.created_at) };
+    for (const k of ["sportiviteit", "grensrechter", "scheids", "clubhuis", "veld", "ontvangst"]) if (r[k] !== null && r[k] !== undefined) b[k] = r[k];
+    if (r.wedstrijd_datum) b.wedstrijdDatum = r.wedstrijd_datum;
+    return b;
+  };
+  for (const r of pub) { const c = clubIndex.get(r.club_id); if (c) c.beoordelingen.push(zet(r)); }
+  for (const r of mijn) { const c = clubIndex.get(r.club_id); if (c) { c.mijn.push(zet(r)); mijnIds.add(r.id); } }
+}
+async function laadAlles() {
+  const [rijen, eigen, blok, wed, meld] = await Promise.all([
+    haalAlles("clubs", "id,naam", "id"),
+    haalAlles("eigen_clubs", "club_id,created_at", "created_at"),
+    haalAlles("verwijderde_clubs", "club_id,tot", "club_id"),
+    haalAlles("wedstrijden", "id,club_id,locatie,datum,beoordeeld", "id"),
+    haalAlles("meldingen", "review_id", "review_id")
+  ]);
+  clubs = rijen.map(nieuweClub).sort((a, b) => a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" }));
+  clubIndex = new Map(clubs.map(c => [c.id, c]));
+  eigenIds = eigen.map(r => r.club_id);
+  blokkades = new Map(blok.map(r => [r.club_id, Date.parse(r.tot)]));
+  gemeldIds = new Set(meld.map(r => r.review_id));
+  wedstrijdenCache = wed.map(wedstrijdRij);
+  await laadReviews();
+  // Een wedstrijd die als beoordeeld staat gemarkeerd, maar waarvan de beoordeling is verwijderd, wordt weer beoordeelbaar
+  for (const w of wedstrijdenCache) {
+    if (!w.beoordeeld) continue;
+    const c = clubIndex.get(w.club_id);
+    if (c && !c.mijn.some(b => b.wedstrijdDatum === w.datum)) {
+      const r = await sb.from("wedstrijden").update({ beoordeeld: false }).eq("id", Number(w.id));
+      if (!r.error) w.beoordeeld = false;
+    }
+  }
+}
+async function laadGast() {
+  const rijen = await haalAlles("clubs", "id,naam", "id");
+  clubs = rijen.map(nieuweClub).sort((a, b) => a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" }));
+  clubIndex = new Map(clubs.map(c => [c.id, c]));
+  eigenIds = []; blokkades = new Map(); wedstrijdenCache = []; gemeldIds = new Set();
+  await laadReviews();
+}
+function toonGastBlok() {
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <h2>Inloggen nodig</h2>
+      <p>Als gast kun je clubs en hun scores bekijken. Om te beoordelen, je eigen club te koppelen of de wedstrijdkalender te gebruiken heb je een account nodig. Een account is gratis.</p>
+      <button id="gastinlog">Inloggen of account aanmaken</button>
+    </div>`;
+  document.getElementById("gastinlog").addEventListener("click", () => { gast = false; authModus = "inloggen"; menuMarkeren(); toonInlog(); });
+}
+async function voegClubToe(naam) {
+  naam = naam.trim();
+  if (naam.length < 2 || naam.length > 80) throw new Error("De clubnaam moet 2 tot 80 tekens hebben.");
+  const k = zoekSleutel(naam);
+  const bestaand = clubs.findIndex(c => c.sleutel === k);
+  if (bestaand >= 0) return bestaand;
+  let { data, error } = await sb.from("clubs").insert({ naam }).select("id,naam").single();
+  if (error && error.code === "23505") {
+    const dbSleutel = naam.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const r = await sb.from("clubs").select("id,naam").eq("naam_sleutel", dbSleutel).single();
+    data = r.data; error = r.error;
+  }
+  if (error) throw error;
+  const c = nieuweClub(data);
+  clubs.push(c); clubIndex.set(c.id, c);
+  return clubs.length - 1;
+}
+
+let geselecteerd = null;  // index van de club die open staat
+let formulier = null;     // tijdelijke antwoorden
+let stap = 0;             // welke vraag staat op het scherm
+let zoek = "";
+let bedankt = false;
+
+// ---------- Hulpfuncties ----------
+function veilig(tekst) {
+  const d = document.createElement("div");
+  d.textContent = tekst;
+  return d.innerHTML;
+}
+function gemiddelde(club, sleutel) {
+  const waarden = actueleLijst(club).map(b => b[sleutel]).filter(w => typeof w === "number");
+  if (waarden.length === 0) return null;
+  return waarden.reduce((a, b) => a + b, 0) / waarden.length;
+}
+function opnieuwPercentage(club) {
+  const antwoorden = actueleLijst(club).map(b => b.opnieuw).filter(w => typeof w === "boolean");
+  if (antwoorden.length === 0) return null;
+  return Math.round(100 * antwoorden.filter(Boolean).length / antwoorden.length);
+}
+function sterretjes(getal) {
+  if (getal === null) return "nog geen scores";
+  return "★".repeat(Math.round(getal)) + "☆".repeat(5 - Math.round(getal)) + " " + getal.toFixed(1).replace(".", ",");
+}
+
+// ---------- Keuzelijst met suggesties (voor tegenstander en eigen club) ----------
+// Slim zoeken: hoofdletters, punten, streepjes, spaties en accenten maken niet uit (V.V.O.V. = vvov)
+function zoekSleutel(t) {
+  return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+}
+function keuzelijst(veldId, optiesId, onKies, magToevoegen = true) {
+  const veld = document.getElementById(veldId);
+  const opties = document.getElementById(optiesId);
+  let tekst = "";
+
+  function toonOpties() {
+    const gezocht = tekst.trim();
+    // Pas suggesties tonen vanaf de eerste getypte letter
+    if (!gezocht) {
+      opties.classList.add("verborgen");
+      return;
+    }
+    const k = zoekSleutel(gezocht);
+    const alle = k ? clubs.map((c, i) => ({ c, i })).filter(x => x.c.sleutel.includes(k)) : [];
+    alle.sort((a, b) => Number(b.c.sleutel.startsWith(k)) - Number(a.c.sleutel.startsWith(k)));
+    const gevonden = alle.slice(0, 40);
+    const preciesGevonden = clubs.some(c => c.sleutel === k);
+
+    let html = "";
+    for (const x of gevonden) {
+      html += `<div class="optie" data-i="${x.i}"><span>${veilig(x.c.naam)}</span><span class="klein">${actueleLijst(x.c).length} beoordeling(en)</span></div>`;
+    }
+    if (alle.length > 40) html += `<div class="optie klein">Nog ${alle.length - 40} clubs. Typ verder om te zoeken.</div>`;
+    if (magToevoegen && !preciesGevonden) {
+      html += `<div class="optie nieuw">+ Voeg “${veilig(gezocht)}” toe</div>`;
+    }
+    if (!html) html = `<div class="optie klein">Geen club gevonden.</div>`;
+    opties.innerHTML = html;
+    opties.classList.remove("verborgen");
+  }
+
+  veld.addEventListener("focus", toonOpties);
+  veld.addEventListener("input", e => { tekst = e.target.value; toonOpties(); });
+  veld.addEventListener("blur", () => setTimeout(() => opties.classList.add("verborgen"), 200));
+  // Een klik of tik op een suggestie mag het veld niet laten sluiten voordat de keuze is gemaakt
+  opties.addEventListener("mousedown", e => e.preventDefault());
+
+  opties.addEventListener("click", e => {
+    const optie = e.target.closest(".optie");
+    if (!optie) return;
+    if (optie.classList.contains("nieuw")) {
+      // Nieuwe club: toevoegen
+      const naam = tekst.trim();
+      if (!naam) return;
+      voegClubToe(naam).then(i => onKies(i)).catch(e => toast(foutTekst(e)));
+    } else if (optie.dataset.i !== undefined) {
+      onKies(Number(optie.dataset.i));
+    }
+  });
+}
+
+// Eigen clubs (opgeslagen in de database)
+function eigenLijst() { return eigenIds.map(id => clubIndex.get(id)).filter(Boolean).map(c => c.naam); }
+function heeftAccount() { return !!gebruiker && (accountSessie || eigenIds.length > 0); }
+function isGeblokkeerd(naam) {
+  const c = clubs.find(x => x.naam === naam);
+  return !!c && (blokkades.get(c.id) || 0) > Date.now();
+}
+async function eigenToevoegen(naam) {
+  const c = clubs.find(x => x.naam === naam);
+  if (!c || eigenIds.includes(c.id)) return;
+  const { error } = await sb.from("eigen_clubs").insert({ club_id: c.id });
+  if (error) throw error;
+  eigenIds.push(c.id);
+  accountSessie = true;
+}
+async function eigenVerwijderen(naam) {
+  const c = clubs.find(x => x.naam === naam);
+  if (!c) return;
+  const { error } = await sb.from("eigen_clubs").delete().eq("club_id", c.id);
+  if (error) throw error;
+  eigenIds = eigenIds.filter(id => id !== c.id);
+  blokkades.set(c.id, Date.now() + BLOKKADE_DAGEN * 24 * 60 * 60 * 1000);
+}
+
+// Begin van het huidige seizoen (1 augustus) en van de huidige week (maandag)
+function seizoenStart() {
+  const nu = new Date(Date.now());
+  const jaar = nu.getMonth() >= 7 ? nu.getFullYear() : nu.getFullYear() - 1;
+  return new Date(jaar, 7, 1).getTime();
+}
+function weekStart() {
+  const nu = new Date(Date.now());
+  const dagen = (nu.getDay() + 6) % 7; // maandag = 0
+  return new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() - dagen).getTime();
+}
+// Geeft een melding als je deze club nu niet mag beoordelen, anders null (de server controleert dit ook)
+function limietMelding(club) {
+  const vanSeizoen = seizoenStart();
+  const vanWeek = weekStart();
+  const dezeClub = club.mijn.filter(b => b.datum >= vanSeizoen).length;
+  if (dezeClub >= MAX_PER_CLUB_PER_SEIZOEN) {
+    return `Je hebt deze club dit seizoen al ${MAX_PER_CLUB_PER_SEIZOEN} keer beoordeeld. Het seizoen loopt van augustus tot en met juli.`;
+  }
+  const dezeWeek = clubs.reduce((som, c) => som + c.mijn.filter(b => b.datum >= vanWeek).length, 0);
+  if (dezeWeek >= MAX_PER_WEEK) {
+    return `Je hebt deze week al ${MAX_PER_WEEK} beoordelingen geplaatst. Volgende week kun je weer beoordelen.`;
+  }
+  return null;
+}
+
+// Opmerkingen van een club als HTML; elke opmerking van een ander heeft een knop om te melden
+function opmerkingenHtml(club) {
+  let html = "";
+  club.beoordelingen.forEach(b => {
+    if (!b.opmerking || !actueel(b)) return;
+    if (mijnIds.has(b.id)) {
+      html += `<div class="opmerking"><p>\u201c${veilig(b.opmerking)}\u201d</p><div class="klein">Dit is je eigen opmerking.</div></div>`;
+    } else if (gast) {
+      html += `<div class="opmerking"><p>\u201c${veilig(b.opmerking)}\u201d</p></div>`;
+    } else if (gemeldIds.has(b.id)) {
+      html += `<div class="opmerking gemeld">Je hebt deze opmerking gemeld. Bedankt, we bekijken hem.</div>`;
+    } else {
+      html += `<div class="opmerking"><p>\u201c${veilig(b.opmerking)}\u201d</p><button class="meld" data-id="${b.id}">Meld deze opmerking</button></div>`;
+    }
+  });
+  return html;
+}
+
+// Bevestigingsvenster in de app zelf (de pop-up van de browser wordt in sommige weergaven geblokkeerd)
+function bevestig(tekst, knopTekst, doe) {
+  if (document.getElementById("bevestig")) return;
+  const pop = document.createElement("div");
+  pop.id = "bevestig";
+  pop.innerHTML = `<div class="kaart"><p style="margin-top:0">${veilig(tekst)}</p>
+    <div class="knoppen"><button class="licht" id="bevnee">Annuleren</button><button class="gevaar" id="bevja">${veilig(knopTekst)}</button></div></div>`;
+  document.body.appendChild(pop);
+  pop.addEventListener("click", e => { if (e.target === pop) pop.remove(); });
+  document.getElementById("bevnee").addEventListener("click", () => pop.remove());
+  document.getElementById("bevja").addEventListener("click", () => { pop.remove(); doe(); });
+}
+
+// Opmerking melden: na 2 meldingen van verschillende accounts verbergt de database de opmerking
+function meldOpmerking(id) {
+  if (gemeldIds.has(id) || mijnIds.has(id)) return;
+  bevestig("Wil je deze opmerking melden, bijvoorbeeld omdat hij beledigend is of een beschuldiging bevat?", "Melden", () => uitvoeren(async () => {
+    const { error } = await sb.from("meldingen").insert({ review_id: id });
+    if (error) throw error;
+    gemeldIds.add(id);
+    if (geselecteerd !== null) toonClub(); else toonLijst();
+  }));
+}
+
+function tekortTekst(n) {
+  if (n === 0) return "Nog geen beoordelingen.";
+  return `Nog te weinig beoordelingen om scores te tonen.`;
+}
+
+// ---------- Pagina's (te kiezen via het menu) ----------
+let pagina = "start";
+
+function toonLijst() {
+  if (pagina === "privacy") { toonPrivacy(); menuMarkeren(); return; }
+  if (pagina === "info") { toonInfo(); menuMarkeren(); return; }
+  if (gast && !gebruiker) {
+    if (pagina === "andere") toonAndere();
+    else if (pagina === "start") toonStart();
+    else toonGastBlok();
+    menuMarkeren(); return;
+  }
+  if (!gebruiker) { toonInlog(); menuMarkeren(); return; }
+  if (pagina === "account") { toonAccount(); menuMarkeren(); return; }
+  if (pagina === "mijn" && heeftAccount()) { toonMijn(); menuMarkeren(); return; }
+  if (pagina === "wedstrijden" && heeftAccount()) { toonWedstrijden(); menuMarkeren(); return; }
+  if (!heeftAccount()) { toonRegistratie(); menuMarkeren(); return; }
+  if (pagina === "eigen") toonEigen();
+  else if (pagina === "andere") toonAndere();
+  else toonStart();
+  menuMarkeren();
+}
+
+// Openingspagina: uitleg + tegenstander kiezen
+function toonStart() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="card info">
+      <h2>Wat is De Amateur?</h2>
+      <p style="margin-bottom:0">Op De Amateur beoordelen spelers de ervaring bij amateurclubs. Het gaat niet om hoe goed een team is, maar om hoe het was om er te spelen. Zo krijgen we samen een eerlijk beeld van de clubs, gegeven door spelers zelf.</p>
+    </div>
+    ${wedstrijdKaart()}
+    <div class="card">
+      <h2>${gast ? "Zoek een club" : "Beoordelen"}</h2>
+      <div class="klein" style="margin-bottom:10px">Typ de naam of kies uit de lijst. Staat de club er niet bij? Dan voeg je hem hier toe.</div>
+      <input type="text" id="zoekveld" placeholder="Zoek of kies een club" autocomplete="off">
+      <div class="opties verborgen" id="opties"></div>
+    </div>`;
+
+  // Tegenstander gekozen: meteen naar de vragen
+  keuzelijst("zoekveld", "opties", i => { geselecteerd = i; if (gast) toonClub(); else start(); }, !gast);
+}
+
+// Pagina: mijn beoordelingen (wijzigen of verwijderen) en lege clubs opruimen
+function datumTekst(t) {
+  if (!t) return "datum onbekend";
+  return new Date(t).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+}
+function sterTekst(n) {
+  if (typeof n !== "number") return "";
+  return "★".repeat(n) + "☆".repeat(5 - n);
+}
+// Alle antwoorden van een beoordeling, in de volgorde van de vragen
+function antwoordenHtml(b) {
+  const rij = (vraag, antwoord) => `<div class="antwoord"><span>${veilig(vraag)}</span><span>${antwoord}</span></div>`;
+  let html = "";
+  if (b.locatie) html += rij("Wedstrijd", b.locatie === "thuis" ? "Thuis" : "Uit");
+  const leeg = '<span class="klein">Overgeslagen</span>';
+  for (const v of SCORES) {
+    if (v.sleutel === "grensrechter" && b.locatie === "uit" && typeof b[v.sleutel] !== "number") continue;
+    if (v.sleutel === "scheids" && b.locatie !== "uit" && typeof b[v.sleutel] !== "number") continue;
+    if (b.locatie === "thuis" && v.sleutel !== "sportiviteit" && v.sleutel !== "grensrechter" && typeof b[v.sleutel] !== "number") continue;
+    html += rij(v.titel, typeof b[v.sleutel] === "number" ? sterTekst(b[v.sleutel]) : leeg);
+  }
+  if (typeof b.opnieuw === "boolean") {
+    html += rij(b.locatie === "thuis" ? "Zou je hier weer tegen willen spelen?" : b.locatie === "uit" ? "Zou je hier weer (tegen) willen spelen?" : "Zou je hier weer willen spelen?", b.opnieuw ? "Ja" : "Nee");
+  }
+  if (!b.opmerking && b.locatie !== "thuis") html += rij("Opmerking", '<span class="klein">Overgeslagen</span>');
+  if (b.opmerking) html += `<div class="antwoord"><span>Opmerking</span></div><div class="klein" style="margin:0 0 4px">“${veilig(b.opmerking)}”</div>`;
+  return html;
+}
+
+const openGroepen = new Set();
+let mijnSorteer = "datum";
+function toonMijn() {
+  const app = document.getElementById("app");
+  // Per tegenstander gegroepeerd; de tegenstander met de meest recente beoordeling staat bovenaan
+  const groepen = [];
+  clubs.forEach((c, ci) => {
+    if (c.mijn.length === 0) return;
+    const items = c.mijn.map((b, bi) => ({ b, bi })).sort((x, y) => (y.b.datum || 0) - (x.b.datum || 0));
+    groepen.push({ c, ci, items, laatste: items[0].b.datum || 0 });
+  });
+  if (mijnSorteer === "alfabet") groepen.sort((x, y) => x.c.naam.localeCompare(y.c.naam, "nl", { sensitivity: "base" }));
+  else groepen.sort((x, y) => y.laatste - x.laatste);
+
+  let html = `<div class="card"><h2>Mijn beoordelingen</h2>`;
+  if (groepen.length === 0) {
+    html += `<p class="klein" style="margin:0">Je hebt nog geen beoordelingen geplaatst.</p>`;
+  } else {
+    html += `<div class="rij" style="align-items:center;margin:8px 0"><label class="klein" for="mijnsorteer">Sorteer op</label><select id="mijnsorteer" style="flex:1;padding:10px;font-size:16px;border:1px solid #b9c7b9;border-radius:8px;background:white"><option value="datum"${mijnSorteer === "datum" ? " selected" : ""}>Datum toegevoegd (nieuwste eerst)</option><option value="alfabet"${mijnSorteer === "alfabet" ? " selected" : ""}>Alfabetisch (A tot Z)</option></select></div>`;
+    html += `<div class="klein">Alles wat je per tegenstander hebt beoordeeld. Verkeerde ster aangetikt? Pas je beoordeling aan of verwijder hem.</div>`;
+    for (const g of groepen) {
+      html += `<details class="groep" data-naam="${veilig(g.c.naam)}"${openGroepen.has(g.c.naam) ? " open" : ""}><summary class="groepnaam"><span>${veilig(g.c.naam)}</span></summary>`;
+      for (const x of g.items) {
+        const b = x.b;
+        html += `<div class="mijn">
+          <div class="klein" style="margin-bottom:4px"><b>${b.wedstrijdDatum ? datumLang(b.wedstrijdDatum) : datumTekst(b.datum)}</b></div>
+          ${antwoordenHtml(b)}
+          <div class="rij2">
+            <button class="licht wijzig" data-ci="${g.ci}" data-bi="${x.bi}">Wijzig</button>
+            <button class="gevaar weg" data-ci="${g.ci}" data-bi="${x.bi}">Verwijder</button>
+          </div>
+        </div>`;
+      }
+      html += `</details>`;
+    }
+  }
+  html += `</div>`;
+
+  app.innerHTML = html;
+  const sorteerVeld = document.getElementById("mijnsorteer");
+  if (sorteerVeld) sorteerVeld.addEventListener("change", () => { mijnSorteer = sorteerVeld.value; toonMijn(); });
+  app.querySelectorAll("details.groep").forEach(d => d.addEventListener("toggle", () => {
+    if (d.open) {
+      openGroepen.clear();
+      openGroepen.add(d.dataset.naam);
+      app.querySelectorAll("details.groep").forEach(x => { if (x !== d && x.open) x.open = false; });
+    } else openGroepen.delete(d.dataset.naam);
+  }));
+}
+
+// Pagina: volledige uitleg
+function toonInfo() {
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <h2>Wat is De Amateur?</h2>
+      <p>Op De Amateur beoordelen spelers de ervaring bij amateurclubs. Het gaat niet om hoe goed een team is, maar om hoe het was om er te spelen. Zo krijgen we samen een eerlijk beeld van de clubs, gegeven door spelers zelf.</p>
+      <p><b>Zo werkt het:</b> koppel eerst je eigen club, kies je tegenstander, beantwoord vier korte vragen en je bent klaar. Extra vragen zijn optioneel.</p>
+      <p style="margin-bottom:0"><b>Eerlijk blijven:</b> je kunt je eigen club niet beoordelen, elke club maximaal 2 keer per seizoen (augustus t/m juli) en je kunt maximaal 2 beoordelingen per week plaatsen.</p>
+    </div>
+    <div class="card">
+      <h2>Wat heb jij eraan?</h2>
+      <p style="margin-bottom:0">Je weet vooraf iets over de club waar je naartoe gaat, bijvoorbeeld over de ontvangst, de kantine en het veld. Andere spelers weten dat ook van de clubs waar jij tegen speelt. Met je eigen beoordelingen help je andere spelers, en je ziet hoe spelers jouw club ervaren.</p>
+    </div>
+    <div class="card">
+      <h2>Wat heeft de club eraan?</h2>
+      <p style="margin-bottom:0">Een club ziet hoe tegenstanders de sportiviteit, de ontvangst, de kantine en het veld beoordelen. Dat geeft houvast om te bepalen wat beter kan. Een club die het goed doet, krijgt daar zichtbaar waardering voor. Scores en opmerkingen verschijnen zodra een club een beoordeling heeft.</p>
+    </div>
+    <div class="card">
+      <h2>Wat heeft de KNVB eraan?</h2>
+      <p style="margin-bottom:0">De beoordelingen laten zien hoe spelers de sportiviteit en de ontvangst bij amateurclubs ervaren. Dat geeft inzicht in waar het goed gaat en waar aandacht nodig is, zonder dat daar een aparte enquête voor nodig is. De KNVB is op dit moment niet betrokken bij De Amateur.</p>
+    </div>`;
+}
+
+// Pagina: privacy
+function toonPrivacy() {
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <h2>Privacy</h2>
+      <p><b>Wat slaan we op?</b> Je e-mailadres en wachtwoord (het wachtwoord wordt versleuteld opgeslagen), je beoordelingen, de club(s) waarvoor je speelt, de wedstrijden die je in de kalender plant en of je recent een club hebt verwijderd.</p>
+      <p><b>Wie ziet wat?</b> Andere spelers zien de scores en opmerkingen bij een club, maar niet wie ze heeft geschreven en niet je e-mailadres. Je eigen beoordelingen, clubs en wedstrijden zijn alleen voor jou zichtbaar.</p>
+      <p><b>Waar?</b> In een database van Supabase in de Europese Unie. De verbinding is versleuteld.</p>
+      <p><b>Waarvoor?</b> Alleen om De Amateur te laten werken en beoordelingen eerlijk te houden, bijvoorbeeld om te controleren dat je je eigen club niet beoordeelt en maximaal 2 keer per seizoen dezelfde club.</p>
+      <p><b>Hoe lang?</b> Een beoordeling telt 12 maanden mee in de resultaten van een club. Daarna telt hij niet meer mee, maar hij blijft in je account staan tot jij hem verwijdert. Je kunt je beoordelingen wijzigen en verwijderen onder Mijn beoordelingen. Met Account verwijderen wis je je account en al je gegevens.</p>
+      <p style="margin-bottom:0">Opmerkingen bij een beoordeling zijn voor iedereen leesbaar. Schrijf daarom geen persoonlijke gegevens van anderen op en blijf feitelijk en beleefd. Beledigende opmerkingen of beschuldigingen kun je melden met de knop &ldquo;Meld deze opmerking&rdquo;. Een opmerking die door 3 verschillende spelers is gemeld, wordt verborgen. We behouden het recht om opmerkingen te verwijderen.</p>
+    </div>
+    <div class="card">
+      <h2>Bronnen</h2>
+      <p style="margin-bottom:0">De lijst met clubs is gebaseerd op de pagina &ldquo;Lijst van Nederlandse amateurvoetbalclubs&rdquo; op nl.wikipedia.org, onder licentie CC BY-SA 4.0.</p>
+    </div>`;
+}
+
+// Eerste keer: account aanmaken door je club te kiezen
+function toonRegistratie() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="card info">
+      <h2>Welkom bij De Amateur</h2>
+      <p style="margin-bottom:0">Voordat je begint, vragen we voor welke club je zelf speelt. Zo houden we de beoordelingen eerlijk: je kunt je eigen club niet beoordelen.</p>
+    </div>
+    <div class="card">
+      <h2>Voor welke club speel jij?</h2>
+      <div class="klein" style="margin-bottom:10px">Staat je club er niet bij? Dan voeg je hem hier meteen toe. Speel je voor meer clubs, dan kun je die later toevoegen.</div>
+      <input type="text" id="zoekveld5" placeholder="Zoek of kies je club" autocomplete="off">
+      <div class="opties verborgen" id="opties5"></div>
+    </div>`;
+
+  // Een nieuwe club wordt door de keuzelijst automatisch aan de clubs toegevoegd
+  keuzelijst("zoekveld5", "opties5", i => {
+    uitvoeren(async () => { await eigenToevoegen(clubs[i].naam); pagina = "start"; toonLijst(); });
+  });
+}
+
+// Pagina: jouw eigen club(s)
+function toonEigen() {
+  const app = document.getElementById("app");
+  const namen = eigenLijst();
+  const eigen = namen.map(naam => clubs.find(c => c.naam === naam)).filter(Boolean);
+
+  let html = "";
+  eigen.forEach((club, k) => {
+    const n = actueleLijst(club).length;
+    const perc = opnieuwPercentage(club);
+    html += `
+      <div class="card">
+        <div class="klein">Jouw eigen club</div>
+        <h2 style="margin-bottom:4px">${veilig(club.naam)}</h2>
+        <div class="klein" style="margin-bottom:8px">${n} beoordeling(en) van tegenstanders in de afgelopen 12 maanden</div>`;
+    if (n >= MIN_BEOORDELINGEN) {
+      html += `${perc === null ? "" : `<div class="score"><span>Zouden hier weer willen spelen</span><b>${perc}%</b></div>`}`;
+      for (const v of SCORES) {
+        if (v.alleenMetData && gemiddelde(club, v.sleutel) === null) continue;
+        html += `<div class="score"><span>${v.titel}</span><span>${sterretjes(gemiddelde(club, v.sleutel))}</span></div>`;
+      }
+      const opmerkingen = opmerkingenHtml(club);
+      if (opmerkingen) {
+        html += `<div class="vraag" style="font-size:16px;margin-top:16px">Opmerkingen</div>${opmerkingen}`;
+      }
+    } else {
+      html += `<p class="klein">${n === 0 ? "Nog geen beoordelingen. Zodra tegenstanders jouw club beoordelen, zie je de resultaten hier." : tekortTekst(n)}</p>`;
+    }
+    html += `<br><button class="licht verwijder" data-k="${k}">Verwijder uit mijn clubs</button></div>`;
+  });
+
+  html += `
+    <div class="card">
+      <h2>${eigen.length === 0 ? "Jouw eigen club" : "Nog een club toevoegen"}</h2>
+      <div class="klein" style="margin-bottom:10px">${eigen.length === 0
+        ? "Kies of voeg je eigen club toe en zie wat tegenstanders van jouw club vinden."
+        : "Speel je voor meer clubs of teams? Voeg ze hier toe."}</div>
+      <input type="text" id="zoekveld2" placeholder="Zoek of kies je eigen club" autocomplete="off">
+      <div class="opties verborgen" id="opties2"></div>
+    </div>`;
+  app.innerHTML = html;
+
+  document.querySelectorAll(".verwijder").forEach(knop => {
+    knop.addEventListener("click", () => {
+      const weg = eigen[Number(knop.dataset.k)].naam;
+      bevestig("Weet je zeker dat je " + weg + " uit je clubs wilt verwijderen? Je kunt deze club daarna 90 dagen niet beoordelen.", "Verwijderen", () => {
+        uitvoeren(async () => { await eigenVerwijderen(weg); toonLijst(); });
+      });
+    });
+  });
+
+  // Club gekozen of toegevoegd: onthouden en resultaten tonen
+  keuzelijst("zoekveld2", "opties2", i => {
+    uitvoeren(async () => { await eigenToevoegen(clubs[i].naam); toonLijst(); });
+  });
+}
+
+// Pagina: andere clubs bekijken (alleen resultaten)
+function toonAndere() {
+  const app = document.getElementById("app");
+  const eigenNamen = eigenLijst();
+  const andere = clubs.filter(c => !eigenNamen.includes(c.naam));
+
+  let html = `
+    <div class="card">
+      <h2>Andere clubs</h2>`;
+  if (andere.length === 0) {
+    html += `<p class="klein" style="margin:0">Nog geen andere clubs. Zodra clubs zijn toegevoegd, zie je hier hun resultaten.</p></div>`;
+    app.innerHTML = html;
+    return;
+  }
+  html += `
+      <div class="klein" style="margin-bottom:10px">Typ de naam van een club om de resultaten te bekijken.</div>
+      <input type="text" id="zoekveld3" placeholder="Zoek een club" autocomplete="off">
+      <div class="opties verborgen" id="opties3"></div>
+    </div>`;
+  app.innerHTML = html;
+
+  // Club gekozen: alleen de resultaten tonen
+  keuzelijst("zoekveld3", "opties3", i => { geselecteerd = i; toonClub(); }, false);
+}
+
+// ---------- Scherm: resultaten van een club ----------
+function toonClub() {
+  const club = clubs[geselecteerd];
+  const app = document.getElementById("app");
+  const perc = opnieuwPercentage(club);
+
+  let html = "";
+  if (bedankt) {
+    html += `<div class="card bedankt">Bedankt voor je beoordeling!</div>`;
+    bedankt = false;
+  }
+  html += `
+    <button class="licht" id="terug">← Alle clubs</button>
+    <div class="card" style="margin-top:12px">
+      <h2>${veilig(club.naam)}</h2>
+      <div class="klein">${actueleLijst(club).length} beoordeling(en) in de afgelopen 12 maanden</div>`;
+
+  if (actueleLijst(club).length >= MIN_BEOORDELINGEN) {
+    html += `${perc === null ? "" : `<div class="score"><span>Zouden hier weer willen spelen</span><b>${perc}%</b></div>`}`;
+    for (const v of SCORES) {
+      if (v.alleenMetData && gemiddelde(club, v.sleutel) === null) continue;
+      html += `<div class="score"><span>${v.titel}</span><span>${sterretjes(gemiddelde(club, v.sleutel))}</span></div>`;
+    }
+  } else {
+    html += `<p class="klein">${tekortTekst(actueleLijst(club).length)}</p>`;
+  }
+  html += `<br><button id="beoordeel">Beoordeel deze club</button></div>`;
+
+  const opmerkingen = actueleLijst(club).length >= MIN_BEOORDELINGEN ? opmerkingenHtml(club) : "";
+  if (opmerkingen) {
+    html += `<div class="card"><h2>Opmerkingen</h2>${opmerkingen}</div>`;
+  }
+  app.innerHTML = html;
+
+  document.getElementById("terug").addEventListener("click", () => { geselecteerd = null; toonLijst(); });
+  document.getElementById("beoordeel").addEventListener("click", () => start());
+}
+
+// ---------- Vragen een voor een ----------
+let startExtra = null;          // voorinvulling als je start vanuit een geplande wedstrijd
+let huidigeWedstrijd = null;    // id van de geplande wedstrijd die je nu beoordeelt
+function start(extra) {
+  if (gast) { toonGastBlok(); return; }
+  startExtra = extra || null;
+  if (!extra) huidigeWedstrijd = null;
+  const eigenNamen = eigenLijst();
+  const naam = clubs[geselecteerd].naam;
+  if (eigenNamen.includes(naam)) { toonEigenBlok(); return; }   // niet je eigen club beoordelen
+  if (isGeblokkeerd(naam)) { toonGeblokkeerd(); return; }       // recent verwijderde club
+  if (eigenNamen.length === 0) { toonKoppelen(); return; }      // eerst je eigen club koppelen
+  const melding = limietMelding(clubs[geselecteerd]);
+  if (melding) { toonLimiet(melding); return; }                 // te veel beoordelingen
+  formulier = { opmerking: "", ...(extra || {}) };
+  stap = extra && extra.locatie ? 1 : 0;   // thuis/uit is al bekend uit de planning
+  toonStap();
+}
+
+function toonKoppelen() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <button class="licht" id="annuleer">← Terug</button>
+    <div class="card" style="margin-top:12px">
+      <h2>Koppel eerst je eigen club</h2>
+      <div class="klein" style="margin-bottom:10px">Om de beoordelingen eerlijk te houden, kies je eerst de club waarvoor je zelf speelt. Daarna kun je tegenstanders beoordelen. Je eigen club kun je niet beoordelen. Speel je voor meer clubs? Die voeg je later toe onder &ldquo;Jouw eigen club&rdquo;.</div>
+      <input type="text" id="zoekveld4" placeholder="Zoek of kies je eigen club" autocomplete="off">
+      <div class="opties verborgen" id="opties4"></div>
+    </div>`;
+  document.getElementById("annuleer").addEventListener("click", () => { geselecteerd = null; toonLijst(); });
+  keuzelijst("zoekveld4", "opties4", i => {
+    uitvoeren(async () => { await eigenToevoegen(clubs[i].naam); start(startExtra); });
+  });
+}
+
+function toonLimiet(melding) {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <button class="licht" id="terug4">← Terug</button>
+    <div class="card" style="margin-top:12px">
+      <h2>Beoordelen niet mogelijk</h2>
+      <p>${veilig(melding)}</p>
+    </div>`;
+  document.getElementById("terug4").addEventListener("click", () => { geselecteerd = null; toonLijst(); });
+}
+
+function toonGeblokkeerd() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <button class="licht" id="terug3">← Terug</button>
+    <div class="card" style="margin-top:12px">
+      <h2>Beoordelen niet mogelijk</h2>
+      <p>Beoordelen is niet mogelijk omdat je recent dit team hebt verwijderd.</p>
+    </div>`;
+  document.getElementById("terug3").addEventListener("click", () => { geselecteerd = null; toonLijst(); });
+}
+
+function toonEigenBlok() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <button class="licht" id="terug2">← Terug</button>
+    <div class="card" style="margin-top:12px">
+      <h2>Dit is je eigen club</h2>
+      <p>Je kunt je eigen club niet beoordelen. Kies een tegenstander om te beoordelen.</p>
+    </div>`;
+  document.getElementById("terug2").addEventListener("click", () => { geselecteerd = null; toonLijst(); });
+}
+
+function volgende() {
+  if (formulier && formulier.locatie === "thuis" && stap >= 2) { bewaar(); return; }
+  stap++;
+  toonStap();
+}
+
+function reviewRij(f) {
+  const n = v => (typeof v === "number" ? v : null);
+  return { locatie: f.locatie, sportiviteit: f.sportiviteit, grensrechter: n(f.grensrechter), scheids: n(f.scheids),
+    clubhuis: n(f.clubhuis), veld: n(f.veld), ontvangst: n(f.ontvangst), opmerking: f.opmerking ? f.opmerking : null };
+}
+let bezigMetOpslaan = false;
+async function bewaarAsync() {
+  const tekstveld = document.getElementById("opmerking");
+  if (tekstveld) formulier.opmerking = tekstveld.value.trim();
+  if (bewerk) {
+    // Bestaande beoordeling aanpassen: datum blijft gelijk, limieten gelden niet opnieuw
+    const oud = clubs[bewerk.ci].mijn[bewerk.bi];
+    const { error } = await sb.from("reviews").update(reviewRij(formulier)).eq("id", oud.id);
+    if (error) throw error;
+    await laadReviews();
+    formulier = null; bewerk = null; geselecteerd = null;
+    pagina = "mijn";
+    toonLijst();
+    return;
+  }
+  const club = clubs[geselecteerd];
+  const melding = limietMelding(club);
+  if (melding) { formulier = null; toonLimiet(melding); return; }
+  const rij = { ...reviewRij(formulier), club_id: club.id, wedstrijd_datum: formulier.wedstrijdDatum || null };
+  const { error } = await sb.from("reviews").insert(rij);
+  if (error) {
+    if (error.code === "P0001") { formulier = null; toonLimiet(error.message); return; }   // regel van de server
+    throw error;
+  }
+  if (huidigeWedstrijd) {
+    const w = wedstrijdenCache.find(x => x.id === huidigeWedstrijd);
+    if (w) {
+      const r = await sb.from("wedstrijden").update({ beoordeeld: true }).eq("id", Number(w.id));
+      if (!r.error) w.beoordeeld = true;
+    }
+    huidigeWedstrijd = null;
+  }
+  await laadReviews();
+  formulier = null;
+  geselecteerd = null;
+  pagina = "start";
+  menuMarkeren();
+  toonLijst();
+  window.scrollTo(0, 0);
+  toast("Bedankt voor je beoordeling!");
+}
+function bewaar() {
+  if (bezigMetOpslaan) return;
+  bezigMetOpslaan = true;
+  bewaarAsync().catch(e => toast(foutTekst(e))).finally(() => { bezigMetOpslaan = false; });
+}
+
+function toonStap() {
+  const club = clubs[geselecteerd];
+  const s = stapInfo(stap);
+  const app = document.getElementById("app");
+  const totaal = formulier.locatie === "thuis" ? 3 : STAPPEN.length;
+  const breedte = Math.round(100 * (stap + 1) / totaal);
+  const heeftAntwoord = s.sleutel && formulier[s.sleutel] !== undefined && formulier[s.sleutel] !== "";
+
+  let html = `
+    <div class="onder">
+      <button class="licht" id="vorige">← ${stap === 0 ? (bewerk ? "Annuleren" : "Alle clubs") : "Vorige"}</button>
+      ${stap === 0 && !bewerk ? `<button class="link" id="resultaten">Bekijk resultaten</button>` : ""}
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="klein">${veilig(club.naam)}</div>
+      <div class="voortgang"><div style="width:${breedte}%"></div></div>`;
+
+  if (s.type === "sterren") {
+    html += `<div class="vraag">${s.titel}</div><div class="klein">${s.uitleg}</div><div class="sterren">`;
+    for (let n = 1; n <= 5; n++) {
+      html += `<button type="button" data-n="${n}" class="${formulier[s.sleutel] >= n ? "aan" : ""}">★</button>`;
+    }
+    html += `</div><div class="onder">`;
+    html += s.verplicht ? `<span></span>` : `<button class="licht" id="overslaan">Overslaan</button>`;
+    html += heeftAntwoord ? `<button id="volgende">Volgende →</button>` : `<span></span>`;
+    html += `</div>`;
+  }
+
+  if (s.type === "locatie") {
+    html += `<div class="vraag">${s.titel}</div><div class="klein">${s.uitleg}</div>
+      <div class="keuze">
+        <button type="button" data-l="thuis" class="${formulier.locatie === "thuis" ? "aan" : ""}">Thuis</button>
+        <button type="button" data-l="uit" class="${formulier.locatie === "uit" ? "aan" : ""}">Uit</button>
+      </div>${heeftAntwoord ? `<div class="onder"><span></span><button id="volgende">Volgende →</button></div>` : ""}`;
+  }
+
+  if (s.type === "janee") {
+    html += `<div class="vraag">${s.titel}</div>
+      <div class="keuze">
+        <button type="button" data-w="ja" class="${formulier.opnieuw === true ? "aan" : ""}">Ja</button>
+        <button type="button" data-w="nee" class="${formulier.opnieuw === false ? "aan" : ""}">Nee</button>
+      </div>${heeftAntwoord ? `<div class="onder"><span></span><button id="volgende">Volgende →</button></div>` : ""}`;
+  }
+
+  if (s.type === "meer") {
+    html += `<div class="vraag">Bedankt!</div>
+      <div class="klein">Wil je nog een paar extra vragen beantwoorden? Dat helpt andere spelers, maar hoeft niet.</div>
+      <div class="keuze">
+        <button type="button" id="ja-meer">Ja, graag</button>
+        <button type="button" id="nee-meer">Nee, opslaan</button>
+      </div>`;
+  }
+
+  if (s.type === "tekst") {
+    html += `<div class="vraag">${s.titel}</div><div class="klein">${s.uitleg}</div>
+      <textarea id="opmerking" rows="4" maxlength="500" style="margin-top:12px">${veilig(formulier.opmerking)}</textarea>
+      <br><br><button id="opslaan">Opslaan</button>`;
+  }
+
+  html += `</div>`;
+  app.innerHTML = html;
+
+  // Vorige / terug
+  document.getElementById("vorige").addEventListener("click", () => {
+    if (stap === 0) {
+      formulier = null; geselecteerd = null;
+      if (bewerk) { bewerk = null; pagina = "mijn"; }
+      toonLijst();
+    }
+    else { stap--; toonStap(); }
+  });
+  const res = document.getElementById("resultaten");
+  if (res) res.addEventListener("click", () => { formulier = null; toonClub(); });
+
+  // Sterren: tik op een ster en ga meteen door
+  document.querySelectorAll(".sterren button").forEach(knop => {
+    knop.addEventListener("click", () => {
+      formulier[s.sleutel] = Number(knop.dataset.n);
+      toonStap();
+      setTimeout(volgende, 250);
+    });
+  });
+  const vol = document.getElementById("volgende");
+  if (vol) vol.addEventListener("click", volgende);
+  const over = document.getElementById("overslaan");
+  if (over) over.addEventListener("click", volgende);
+
+  // Thuis / Uit (bij een andere keuze vervalt het antwoord op de derde vraag)
+  document.querySelectorAll(".keuze button[data-l]").forEach(knop => {
+    knop.addEventListener("click", () => {
+      if (formulier.locatie !== knop.dataset.l) {
+        delete formulier.grensrechter;
+        delete formulier.scheids;
+      }
+      formulier.locatie = knop.dataset.l;
+      toonStap();
+      setTimeout(volgende, 250);
+    });
+  });
+
+  // Ja / Nee
+  document.querySelectorAll(".keuze button[data-w]").forEach(knop => {
+    knop.addEventListener("click", () => {
+      formulier.opnieuw = knop.dataset.w === "ja";
+      toonStap();
+      setTimeout(volgende, 250);
+    });
+  });
+
+  // Extra vragen ja of nee
+  const jaMeer = document.getElementById("ja-meer");
+  if (jaMeer) jaMeer.addEventListener("click", volgende);
+  const neeMeer = document.getElementById("nee-meer");
+  if (neeMeer) neeMeer.addEventListener("click", bewaar);
+
+  // Laatste stap
+  const opsl = document.getElementById("opslaan");
+  if (opsl) opsl.addEventListener("click", bewaar);
+}
+
+// ---------- Datum en wedstrijdkalender ----------
+function isoDatum(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function vandaagISO() { return isoDatum(new Date(Date.now())); }
+function isoNaarDatum(iso) { const [j, m, d] = iso.split("-").map(Number); return new Date(j, m - 1, d); }
+function datumLang(iso) { return isoNaarDatum(iso).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" }); }
+
+function leesWedstrijden() { return wedstrijdenCache; }
+
+let kalMaand = null;        // { j, m } van de getoonde maand
+let gekozenW = null;        // wedstrijd die je hebt aangetikt om te verplaatsen
+
+function datumRegelTonen() {
+  const t = new Date(Date.now()).toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("datumregel").textContent = "Vandaag: " + t;
+}
+
+// Wedstrijden van vandaag of eerder die nog niet zijn beoordeeld
+function teBeoordelen() {
+  const vandaag = vandaagISO();
+  return leesWedstrijden().filter(w => w.datum && w.datum <= vandaag && !w.beoordeeld)
+    .sort((a, b) => a.datum.localeCompare(b.datum));
+}
+function wedstrijdTicket(w, kan) {
+  const vandaag = vandaagISO();
+  const d = isoNaarDatum(w.datum);
+  const maand = d.toLocaleDateString("nl-NL", { month: "short" }).replace(".", "");
+  return `<div class="ticket ${w.locatie === "thuis" ? "thuis" : "uit"}${w.datum === vandaag ? " nu" : ""}">
+      <div class="datumblok"><div class="dagnr">${d.getDate()}</div><div class="maand">${maand}</div></div>
+      <div class="inhoud"><span class="badge">${w.locatie === "thuis" ? "Thuis" : "Uit"}</span><div class="tegen">${veilig(w.club)}</div><div class="klein">${w.datum === vandaag ? "Vandaag" : datumLang(w.datum)}</div></div>
+      <div class="actie">${kan ? `<button class="beoordeelw" data-id="${w.id}">Beoordeel</button>` : ""}</div>
+    </div>`;
+}
+function wedstrijdKaart(alleenBeoordelen) {
+  if (!heeftAccount()) return "";
+  const vandaag = vandaagISO();
+  const lijst = leesWedstrijden().filter(w => w.datum && !w.beoordeeld).sort((x, y) => x.datum.localeCompare(y.datum));
+  const teBeoordelenLijst = lijst.filter(w => w.datum <= vandaag);   // vandaag of eerder: beoordelen kan
+  const volgende = lijst.find(w => w.datum > vandaag);               // alleen de eerstvolgende wedstrijd
+  let html = "";
+  if (teBeoordelenLijst.length > 0) {
+    const dagNu = teBeoordelenLijst.some(w => w.datum === vandaag);
+    html += `<div class="wedkaart"><div class="wedkop"><h2>Wedstrijd beoordelen</h2>${dagNu ? '<span class="live">Wedstrijddag</span>' : ""}</div>`;
+    for (const w of teBeoordelenLijst) html += wedstrijdTicket(w, true);
+    html += `</div>`;
+  }
+  if (volgende && !alleenBeoordelen) {
+    html += `<div class="wedkaart"><div class="wedkop"><h2>Mijn aankomende wedstrijd</h2></div>${wedstrijdTicket(volgende, false)}</div>`;
+  }
+  return html;
+}
+function beoordeelWedstrijd(id) {
+  const w = leesWedstrijden().find(x => x.id === id);
+  if (!w) return;
+  const ci = clubs.findIndex(c => c.naam === w.club);
+  if (ci < 0) return;
+  pagina = "start";
+  geselecteerd = ci;
+  huidigeWedstrijd = id;
+  start({ locatie: w.locatie, wedstrijdDatum: w.datum });
+}
+
+function chipHtml(w) {
+  const klaar = w.beoordeeld;
+  return `<div class="wchip ${klaar ? "klaar" : w.locatie}${gekozenW === w.id ? " gekozen" : ""}" data-id="${w.id}" title="${veilig(w.club)} (${w.locatie === "thuis" ? "thuis" : "uit"}). Sleep naar een dag, of tik aan om te verplaatsen of te verwijderen.">
+    <span class="naam2">${klaar ? "✓ " : ""}${veilig(w.club)}</span>
+    <span class="tu">${w.locatie === "thuis" ? "T" : "U"}</span>
+  </div>`;
+}
+
+function toonWedstrijden() {
+  const app = document.getElementById("app");
+  // Wedstrijden zonder datum (uit een eerdere versie) kunnen niet meer worden bewerkt: opruimen
+  const lijst = leesWedstrijden();
+  const nu = new Date(Date.now());
+  if (!kalMaand) kalMaand = { j: nu.getFullYear(), m: nu.getMonth() };
+  const vandaag = vandaagISO();
+
+  // Alle dagen van de maand, per week (maandag t/m zondag)
+  const eerste = new Date(kalMaand.j, kalMaand.m, 1);
+  const dagenInMaand = new Date(kalMaand.j, kalMaand.m + 1, 0).getDate();
+  const voorloop = (eerste.getDay() + 6) % 7;   // lege vakjes voor de 1e (maandag = 0)
+  const cellen = [];
+  for (let i = 0; i < voorloop; i++) cellen.push(null);
+  for (let d = 1; d <= dagenInMaand; d++) cellen.push(new Date(kalMaand.j, kalMaand.m, d));
+  while (cellen.length % 7 !== 0) cellen.push(null);
+  const maandNaam = eerste.toLocaleDateString("nl-NL", { month: "long", year: "numeric" });
+
+  let kal = `<div class="kalnav"><button class="licht" id="kalvorige">‹</button><b>${maandNaam}</b><button class="licht" id="kalvolgende">›</button></div>
+    <div class="dagkop"><span>ma</span><span>di</span><span>wo</span><span>do</span><span>vr</span><span>za</span><span>zo</span></div>`;
+  for (let i = 0; i < cellen.length; i += 7) {
+    kal += `<div class="week">`;
+    for (const dt of cellen.slice(i, i + 7)) {
+      if (!dt) { kal += `<div class="dag leeg"></div>`; continue; }
+      const iso = isoDatum(dt);
+      kal += `<div class="dag${iso === vandaag ? " vandaag" : ""}" data-datum="${iso}"><div class="nr">${dt.getDate()}</div>${lijst.filter(w => w.datum === iso).map(chipHtml).join("")}</div>`;
+    }
+    kal += `</div>`;
+  }
+
+  const nog = lijst.filter(w => !w.datum);
+
+  const gekozen = lijst.find(w => w.id === gekozenW);
+  const selectie = "";
+  app.innerHTML = `
+    ${selectie}
+    ${teBeoordelen().length ? wedstrijdKaart(true) : ""}
+    <div class="card">
+      <h2>Wedstrijdkalender</h2>
+      <p class="klein" style="margin-top:0">Tik op een dag om een wedstrijd toe te voegen. Sleep een wedstrijd naar een andere dag om hem te verplaatsen. Op de wedstrijddag herinnert de app je eraan om je tegenstander te beoordelen. Tik een wedstrijd aan om hem te verplaatsen of te verwijderen.</p>
+      ${kal}
+    </div>`;
+  document.getElementById("kalvorige").addEventListener("click", () => { kalMaand = { j: kalMaand.m === 0 ? kalMaand.j - 1 : kalMaand.j, m: (kalMaand.m + 11) % 12 }; toonWedstrijden(); });
+  document.getElementById("kalvolgende").addEventListener("click", () => { kalMaand = { j: kalMaand.m === 11 ? kalMaand.j + 1 : kalMaand.j, m: (kalMaand.m + 1) % 12 }; toonWedstrijden(); });
+}
+
+async function voegWedstrijdToe(club, locatie, datum) {
+  const c = clubs.find(x => x.naam === club);
+  if (!c) throw new Error("Club niet gevonden.");
+  const { data, error } = await sb.from("wedstrijden").insert({ club_id: c.id, locatie, datum }).select("id,club_id,locatie,datum,beoordeeld").single();
+  if (error) throw error;
+  wedstrijdenCache.push(wedstrijdRij(data));
+}
+
+// Pop-up: wedstrijd toevoegen op een aangetikte dag
+function toonWedstrijdPopup(id) {
+  if (document.getElementById("wedpopup")) return;
+  const w = wedstrijdenCache.find(x => x.id === id);
+  if (!w) return;
+  const gc = clubIndex.get(w.club_id);
+  const ci = gc ? clubs.indexOf(gc) : -1;
+  const bi = gc ? gc.mijn.findIndex(b => b.wedstrijdDatum === w.datum) : -1;
+  const vandaag = vandaagISO();
+  const pop = document.createElement("div");
+  pop.id = "wedpopup";
+  const kop = `<div class="wp-kop ${w.locatie}"><span class="badge">${w.locatie === "thuis" ? "Thuis" : "Uit"}</span><h2>${veilig(w.club)}</h2><div class="dat">${datumLang(w.datum)}</div></div>`;
+  let body = "";
+  if (w.beoordeeld && bi >= 0) {
+    body += `<span class="wp-status klaar">\u2713 Beoordeeld</span>
+      <div class="wp-antw">${antwoordenHtml(gc.mijn[bi])}</div>
+      <div class="wp-acties twee"><button class="licht" id="wpwijzig">Wijzig</button><button class="gevaar" id="wpweg">Verwijder</button></div>`;
+  } else if (w.beoordeeld) {
+    body += `<span class="wp-status klaar">\u2713 Beoordeeld</span>
+      <p class="klein" style="margin:0">De beoordeling bij deze wedstrijd is niet gevonden. Je vindt je beoordelingen onder Mijn beoordelingen.</p>`;
+  } else if (w.datum <= vandaag) {
+    body += `<span class="wp-status open">Nog niet beoordeeld</span>
+      <div class="wp-acties"><button id="wpbeoordeel">Beoordeel deze wedstrijd</button></div>`;
+  } else {
+    body += `<span class="wp-status later">Beoordelen kan vanaf de wedstrijddag</span>`;
+  }
+  if (!w.beoordeeld) {
+    body += `<div class="wp-verplaats"><label>Verplaats naar een andere dag</label>
+      <div id="wpcal" class="minikal"></div>
+      <div class="wp-acties" style="margin-top:10px"><button id="wpverplaats" disabled>Kies een dag</button></div></div>`;
+  }
+  body += `<div class="wp-onder wp-acties twee"><button class="gevaar" id="wpwedweg">Verwijder wedstrijd</button><button class="licht" id="wpsluit">Sluiten</button></div>`;
+  const inhoud = kop + `<div class="wp-body">${body}</div>`;
+  pop.innerHTML = `<div class="kaart">${inhoud}</div>`;
+  document.body.appendChild(pop);
+  const sluit = () => pop.remove();
+  pop.addEventListener("click", e => { if (e.target === pop) sluit(); });
+  const knop = (k, f) => { const el = document.getElementById(k); if (el) el.addEventListener("click", f); };
+  knop("wpsluit", sluit);
+  knop("wpbeoordeel", () => { sluit(); beoordeelWedstrijd(id); });
+  knop("wpwijzig", () => {
+    sluit();
+    bewerk = { ci, bi }; geselecteerd = ci;
+    formulier = JSON.parse(JSON.stringify(clubs[ci].mijn[bi]));
+    stap = 0; toonStap();
+  });
+  knop("wpweg", () => bevestig("Weet je zeker dat je deze beoordeling wilt verwijderen?", "Verwijderen", () => uitvoeren(async () => {
+    const b = clubs[ci].mijn[bi];
+    const { error } = await sb.from("reviews").delete().eq("id", b.id);
+    if (error) throw error;
+    const r = await sb.from("wedstrijden").update({ beoordeeld: false }).eq("id", Number(w.id));
+    if (!r.error) w.beoordeeld = false;
+    await laadReviews();
+    sluit(); toonWedstrijden();
+  })));
+  let kiesDatum = null;
+  const calEl = document.getElementById("wpcal");
+  if (calEl) {
+    const MND = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+    const [jj, mm] = w.datum.split("-").map(Number);
+    let weergave = { j: jj, m: mm - 1 };
+    const tekenCal = () => {
+      const eerste = new Date(weergave.j, weergave.m, 1);
+      const lead = (eerste.getDay() + 6) % 7;
+      const aantal = new Date(weergave.j, weergave.m + 1, 0).getDate();
+      let h = `<div class="mk-kop"><button type="button" class="mk-nav" id="mkvor" aria-label="Vorige maand">\u2039</button><b>${MND[weergave.m]} ${weergave.j}</b><button type="button" class="mk-nav" id="mknext" aria-label="Volgende maand">\u203a</button></div><div class="mk-grid">`;
+      for (const d of ["ma","di","wo","do","vr","za","zo"]) h += `<span class="mk-dn">${d}</span>`;
+      for (let i = 0; i < lead; i++) h += `<span></span>`;
+      for (let d = 1; d <= aantal; d++) {
+        const iso = isoDatum(new Date(weergave.j, weergave.m, d));
+        const kl = ["mk-dag", iso === vandaag ? "vandaag" : "", iso === w.datum ? "huidig" : "", iso === kiesDatum ? "gekozen" : ""].join(" ");
+        h += `<button type="button" class="${kl}" data-iso="${iso}">${d}</button>`;
+      }
+      calEl.innerHTML = h + `</div>`;
+      calEl.querySelector("#mkvor").addEventListener("click", () => { weergave = { j: weergave.m === 0 ? weergave.j - 1 : weergave.j, m: (weergave.m + 11) % 12 }; tekenCal(); });
+      calEl.querySelector("#mknext").addEventListener("click", () => { weergave = { j: weergave.m === 11 ? weergave.j + 1 : weergave.j, m: (weergave.m + 1) % 12 }; tekenCal(); });
+      calEl.querySelectorAll(".mk-dag").forEach(b => b.addEventListener("click", () => {
+        kiesDatum = b.dataset.iso === w.datum ? null : b.dataset.iso;
+        const vk = document.getElementById("wpverplaats");
+        vk.disabled = !kiesDatum;
+        vk.textContent = kiesDatum ? "Verplaats naar " + datumLang(kiesDatum) : "Kies een dag";
+        tekenCal();
+      }));
+    };
+    tekenCal();
+  }
+  knop("wpverplaats", () => {
+    const nieuw = kiesDatum;
+    if (!nieuw) return;
+    sluit();
+    uitvoeren(async () => { await verplaats(id, nieuw); });
+  });
+  knop("wpwedweg", () => bevestig("Deze wedstrijd verwijderen uit je kalender?", "Verwijderen", () => uitvoeren(async () => {
+    const { error } = await sb.from("wedstrijden").delete().eq("id", Number(id));
+    if (error) throw error;
+    wedstrijdenCache = wedstrijdenCache.filter(x => x.id !== id);
+    sluit(); toonWedstrijden();
+  })));
+}
+function toonDagPopup(iso) {
+  if (document.getElementById("dagpopup")) return;
+  let locatie = "thuis";
+  const pop = document.createElement("div");
+  pop.id = "dagpopup";
+  pop.innerHTML = `<div class="kaart">
+    <h2 style="text-transform:capitalize">${datumLang(iso)}</h2>
+    <div class="klein">Wedstrijd toevoegen</div>
+    <div class="tegels">
+      <button type="button" data-dl="thuis" class="aan">Thuis</button>
+      <button type="button" data-dl="uit">Uit</button>
+    </div>
+    <input type="text" id="zoekveldd" placeholder="Zoek of kies de tegenstander" autocomplete="off">
+    <div class="opties verborgen" id="optiesd"></div>
+    <div class="fout verborgen" id="dagmelding" style="margin-top:8px"></div>
+    <div class="knoppen"><button class="licht" id="dagsluit">Annuleren</button></div>
+  </div>`;
+  document.body.appendChild(pop);
+  pop.querySelectorAll("[data-dl]").forEach(k => k.addEventListener("click", () => {
+    locatie = k.dataset.dl;
+    pop.querySelectorAll("[data-dl]").forEach(x => x.classList.toggle("aan", x === k));
+  }));
+  document.getElementById("dagsluit").addEventListener("click", () => pop.remove());
+  keuzelijst("zoekveldd", "optiesd", i => {
+    const naam = clubs[i].naam;
+    if (eigenLijst().includes(naam)) {
+      const m = document.getElementById("dagmelding");
+      m.textContent = "Dit is je eigen club. Kies je tegenstander.";
+      m.classList.remove("verborgen");
+      return;
+    }
+    uitvoeren(async () => { await voegWedstrijdToe(naam, locatie, iso); pop.remove(); toonWedstrijden(); });
+  });
+  document.getElementById("zoekveldd").focus();
+}
+
+async function verplaats(id, datum) {
+  const w = wedstrijdenCache.find(x => x.id === id);
+  if (w && datum && w.datum !== datum) {
+    const { error } = await sb.from("wedstrijden").update({ datum }).eq("id", Number(id));
+    if (error) toast(foutTekst(error)); else w.datum = datum;
+  }
+  gekozenW = null;
+  toonWedstrijden();
+}
+
+// Slepen met muis of vinger (pointer events), plus aantikken als alternatief
+let sleep = null;
+let sleepKlaar = 0;   // tijdstip van het einde van een sleepactie (om een losse klik daarna te negeren)
+function beweegSleep(e) {
+  sleep.x = e.clientX; sleep.y = e.clientY;
+  if (Math.abs(e.clientX - sleep.x0) + Math.abs(e.clientY - sleep.y0) > 6) sleep.bewogen = true;
+  if (!sleep.bewogen) return;
+  sleep.ghost.style.display = "flex";
+  sleep.ghost.style.left = (e.clientX - 24) + "px";
+  sleep.ghost.style.top = (e.clientY - 16) + "px";
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const doel = el && el.closest("[data-datum]");
+  if (sleep.over && sleep.over !== doel) sleep.over.classList.remove("over");
+  if (doel) doel.classList.add("over");
+  sleep.over = doel;
+}
+function stopSleep() {
+  const sl = sleep; sleep = null;
+  clearInterval(sl.timer);
+  sl.ghost.remove();
+  document.querySelectorAll(".wchip").forEach(c => { c.style.opacity = ""; });
+  if (sl.bewogen) sleepKlaar = Date.now();
+  if (!sl.bewogen) {                                   // alleen aangetikt: wedstrijd kiezen om te verplaatsen
+    gekozenW = null;
+    toonWedstrijdPopup(sl.id);
+    return;
+  }
+  if (sl.over) { sl.over.classList.remove("over"); verplaats(sl.id, sl.over.dataset.datum || null); }
+  else toonWedstrijden();
+}
+document.getElementById("app").addEventListener("pointerdown", e => {
+  const chip = e.target.closest(".wchip");
+  if (!chip || chip.classList.contains("klaar")) return;
+  e.preventDefault();
+  const ghost = chip.cloneNode(true);
+  ghost.classList.add("ghost");
+  ghost.style.width = Math.max(chip.offsetWidth, 70) + "px";
+  ghost.style.display = "none";
+  document.body.appendChild(ghost);
+  chip.style.opacity = ".4";
+  sleep = { id: chip.dataset.id, ghost, over: null, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, bewogen: false };
+  // Dicht bij de boven- of onderrand van het scherm scrolt de pagina vanzelf mee
+  sleep.timer = setInterval(() => {
+    if (!sleep || !sleep.bewogen) return;
+    const rand = 70, h = window.innerHeight;
+    if (sleep.y < rand) window.scrollBy(0, -12);
+    else if (sleep.y > h - rand) window.scrollBy(0, 12);
+    else return;
+    beweegSleep({ clientX: sleep.x, clientY: sleep.y });
+  }, 16);
+  try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+});
+document.addEventListener("pointermove", e => { if (sleep) beweegSleep(e); });
+document.addEventListener("pointerup", () => { if (sleep) stopSleep(); });
+document.addEventListener("pointercancel", () => { if (sleep) { sleep.over = null; sleep.bewogen = true; stopSleep(); } });
+
+document.getElementById("app").addEventListener("click", e => {
+  if (e.target.closest("#selweg")) {
+    const id = gekozenW;
+    bevestig("Deze wedstrijd verwijderen uit je kalender?", "Verwijderen", () => {
+      uitvoeren(async () => {
+        const { error } = await sb.from("wedstrijden").delete().eq("id", Number(id));
+        if (error) throw error;
+        wedstrijdenCache = wedstrijdenCache.filter(w => w.id !== id);
+        gekozenW = null;
+        toonWedstrijden();
+      });
+    });
+    return;
+  }
+  if (e.target.closest("#selannuleer")) { gekozenW = null; toonWedstrijden(); return; }
+  const beoordeel = e.target.closest(".beoordeelw");
+  if (beoordeel) { beoordeelWedstrijd(beoordeel.dataset.id); return; }
+  const tikChip = e.target.closest(".wchip");
+  if (tikChip) {
+    if (tikChip.classList.contains("klaar")) toonWedstrijdPopup(tikChip.dataset.id);   // beoordeelde wedstrijd
+    return;                                              // verplaatsbare wedstrijden gaan via de pointer-code
+  }
+  if (Date.now() - sleepKlaar < 150) return;           // klik direct na een sleepactie negeren
+  const dag = e.target.closest(".dag[data-datum]");
+  if (dag) {
+    const gw = gekozenW && wedstrijdenCache.find(x => x.id === gekozenW);
+    if (gw && gw.beoordeeld) { toast("Een beoordeelde wedstrijd kun je niet verplaatsen."); return; }
+    if (gekozenW) verplaats(gekozenW, dag.dataset.datum);   // aangetikte wedstrijd naar deze dag
+    else toonDagPopup(dag.dataset.datum);                    // anders: wedstrijd toevoegen op deze dag
+    return;
+  }
+});
+
+// Pop-up op de wedstrijddag (een keer per dag, bij het openen van de app)
+function toonPopup() {
+  if (!heeftAccount()) return;
+  const vandaag = vandaagISO();
+  const lijst = leesWedstrijden().filter(w => w.datum && w.datum <= vandaag && !w.beoordeeld).sort((x, y) => x.datum.localeCompare(y.datum));
+  if (lijst.length === 0) return;
+  const w = lijst[0];
+  const pop = document.createElement("div");
+  pop.id = "startbeoordeel";
+  pop.innerHTML = `<div class="kaart">
+    <div class="klein" style="text-transform:uppercase;letter-spacing:.5px;font-weight:700">${w.datum === vandaag ? "Het is wedstrijddag" : "Wedstrijd om te beoordelen"}</div>
+    <h2 style="margin:8px 0 4px">${veilig(w.club)}</h2>
+    <p style="margin:0 0 4px"><b>${w.locatie === "thuis" ? "Thuis" : "Uit"}</b> \u00b7 ${w.datum === vandaag ? "Vandaag" : datumLang(w.datum)}</p>
+    <p class="klein" style="margin:8px 0 0">Hoe was het om tegen deze club te spelen? Het duurt een halve minuut.${lijst.length > 1 ? ` Je hebt nog ${lijst.length - 1} andere wedstrijd${lijst.length - 1 === 1 ? "" : "en"} om te beoordelen.` : ""}</p>
+    <div class="knoppen">
+      <button id="sbbeoordeel">Beoordeel nu</button>
+      <button class="licht" id="sbskip">Overslaan</button>
+    </div></div>`;
+  document.body.appendChild(pop);
+  document.getElementById("sbskip").addEventListener("click", () => pop.remove());
+  document.getElementById("sbbeoordeel").addEventListener("click", () => { pop.remove(); beoordeelWedstrijd(w.id); });
+}
+
+// ---------- Beoordeling wijzigen of verwijderen ----------
+let bewerk = null; // { ci, bi } als je een bestaande beoordeling aanpast
+
+document.getElementById("app").addEventListener("click", e => {
+  const wijzig = e.target.closest(".wijzig");
+  const weg = e.target.closest(".weg");
+
+  if (wijzig) {
+    const ci = Number(wijzig.dataset.ci), bi = Number(wijzig.dataset.bi);
+    bewerk = { ci, bi };
+    geselecteerd = ci;
+    formulier = JSON.parse(JSON.stringify(clubs[ci].mijn[bi]));
+    stap = 0;
+    toonStap();
+  }
+  if (weg) {
+    const ci = Number(weg.dataset.ci), bi = Number(weg.dataset.bi);
+    bevestig("Weet je zeker dat je deze beoordeling wilt verwijderen?", "Verwijderen", () => uitvoeren(async () => {
+      const b = clubs[ci].mijn[bi];
+      const clubId = clubs[ci].id;
+      const { error } = await sb.from("reviews").delete().eq("id", b.id);
+      if (error) throw error;
+      if (b.wedstrijdDatum) {
+        const w = wedstrijdenCache.find(x => x.club_id === clubId && x.datum === b.wedstrijdDatum && x.beoordeeld);
+        if (w) {
+          const r = await sb.from("wedstrijden").update({ beoordeeld: false }).eq("id", Number(w.id));
+          if (!r.error) w.beoordeeld = false;
+        }
+      }
+      await laadReviews();
+      if (pagina === "wedstrijden") { gekozenW = null; toonWedstrijden(); } else toonMijn();
+    }));
+  }
+});
+
+// ---------- Opmerkingen melden (werkt op elke pagina) ----------
+document.getElementById("app").addEventListener("click", e => {
+  const knop = e.target.closest(".meld");
+  if (knop) meldOpmerking(Number(knop.dataset.id));
+});
+
+// ---------- Menu links ----------
+function menuMarkeren() {
+  document.querySelectorAll("#menu button").forEach(knop => {
+    knop.classList.toggle("actief", knop.dataset.p === pagina);
+    const alleenAccount = ["eigen", "wedstrijden", "mijn"].includes(knop.dataset.p);
+    knop.style.display = gast && alleenAccount ? "none" : "";
+    const ul = document.getElementById("menuuitlog");
+    if (ul) ul.style.display = gebruiker ? "" : "none";
+    if (knop.dataset.p === "account") knop.textContent = gast ? "Inloggen of account aanmaken" : "Account";
+  });
+}
+function menuOpen(open) {
+  document.getElementById("menu").classList.toggle("open", open);
+  document.getElementById("menuachter").classList.toggle("verborgen", !open);
+}
+document.getElementById("menuknop").addEventListener("click", () => {
+  menuOpen(!document.getElementById("menu").classList.contains("open"));
+});
+document.getElementById("privacylink").addEventListener("click", () => {
+  document.querySelector('#menu button[data-p="privacy"]').click();
+});
+document.getElementById("menuachter").addEventListener("click", () => menuOpen(false));
+document.getElementById("menuuitlog").addEventListener("click", () => { menuOpen(false); uitvoeren(uitloggen); window.scrollTo(0, 0); });
+document.addEventListener("click", e => {
+  const knop = e.target.closest ? e.target.closest("#menu button[data-p]") : null;
+  if (!knop) return;
+  pagina = knop.dataset.p;
+  formulier = null; bewerk = null; huidigeWedstrijd = null; gekozenW = null; geselecteerd = null;
+  kalMaand = null;   // kalender opent altijd in de huidige maand
+  menuOpen(false);
+  try { toonLijst(); }
+  catch (fout) { document.getElementById("app").innerHTML = '<div class="card"><h2>Fout</h2><p>' + veilig(String(fout && fout.message || fout)) + '</p></div>'; }
+  window.scrollTo(0, 0);
+});
+
+// ---------- Inloggen ----------
+let authModus = "inloggen";
+const terugUrl = /^https?:/.test(location.protocol) ? location.origin + location.pathname : undefined;
+function authMelding(tekst, goed) {
+  const d = document.getElementById("authmsg");
+  if (!d) return;
+  d.textContent = tekst; d.className = "authmsg" + (goed ? " ok" : "");
+}
+function vertaalAuth(e) {
+  const m = (e && e.message) || String(e);
+  if (/Invalid login credentials/i.test(m)) return "Het e-mailadres of wachtwoord klopt niet.";
+  if (/Email not confirmed/i.test(m)) return "Bevestig eerst je e-mailadres met de link in de mail die je hebt gekregen.";
+  if (/already registered|already been registered/i.test(m)) return "Dit e-mailadres heeft al een account. Log in.";
+  if (/signups are disabled|signup is disabled/i.test(m)) return "Account aanmaken staat nog niet aan. De beheerder moet dit eerst inschakelen in Supabase.";
+  if (/rate limit|too many/i.test(m)) return "Te veel pogingen. Probeer het over een paar minuten opnieuw.";
+  if (/password/i.test(m)) return "Kies een sterker wachtwoord van minimaal 8 tekens.";
+  return foutTekst(e);
+}
+function koppelToonWw() {
+  const vink = document.getElementById("toonww");
+  if (!vink) return;
+  vink.addEventListener("change", () => {
+    document.querySelectorAll('#app input[id^="authww"], #app input[id^="nieuwww"]').forEach(i => { i.type = vink.checked ? "text" : "password"; });
+  });
+}
+function toonInlog() {
+  const reg = authModus === "registreren";
+  document.getElementById("app").innerHTML = `
+    <div class="card info">
+      <h2>De Amateur</h2>
+      <p style="margin-bottom:0">Spelers beoordelen hoe het was om bij een amateurclub te spelen. Log in om beoordelingen te plaatsen en te lezen. Je beoordelingen zijn voor andere spelers anoniem.</p>
+    </div>
+    <div class="card auth">
+      <h2>${reg ? "Account aanmaken" : "Inloggen"}</h2>
+      <div id="authmsg" class="verborgen"></div>
+      <label for="authmail">E-mailadres</label>
+      <input type="email" id="authmail" autocomplete="email">
+      <label for="authww">Wachtwoord</label>
+      <input type="password" id="authww" autocomplete="${reg ? "new-password" : "current-password"}">
+      ${reg ? '<div class="klein" style="margin-top:4px">Minimaal 8 tekens.</div><label for="authww2">Herhaal wachtwoord</label><input type="password" id="authww2" autocomplete="new-password">' : ""}
+      <label class="toonww"><input type="checkbox" id="toonww"> Toon wachtwoord</label>
+      <br><br><button id="authgo">${reg ? "Account aanmaken" : "Inloggen"}</button>
+      <div style="margin-top:8px">
+        <button class="link" id="authwissel">${reg ? "Ik heb al een account" : "Nog geen account? Maak er een aan"}</button>
+        ${reg ? "" : '<br><button class="link" id="authvergeten">Wachtwoord vergeten</button>'}
+      </div>
+      <div class="scheiding" style="margin:14px 0"></div>
+      <button class="licht" id="authgast">Doorgaan als gast</button>
+      <div class="klein" style="margin-top:6px">Als gast kun je clubs en scores bekijken. Beoordelen en de wedstrijdkalender vragen om een account.</div>
+    </div>`;
+  koppelToonWw();
+  document.querySelectorAll("#app .auth input").forEach(i => i.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("authgo").click(); }
+  }));
+  document.getElementById("authgast").addEventListener("click", async () => {
+    const app = document.getElementById("app");
+    app.innerHTML = '<div class="card"><p class="klein" style="margin:0">Gegevens laden...</p></div>';
+    try { await laadGast(); }
+    catch (e) { toonInlog(); authMelding(foutTekst(e)); return; }
+    gast = true; pagina = "start";
+    menuMarkeren(); toonLijst();
+  });
+  document.getElementById("authwissel").addEventListener("click", () => { authModus = reg ? "inloggen" : "registreren"; toonInlog(); });
+  const vergeten = document.getElementById("authvergeten");
+  if (vergeten) vergeten.addEventListener("click", async () => {
+    const email = document.getElementById("authmail").value.trim();
+    if (!email) { authMelding("Vul eerst je e-mailadres in."); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: terugUrl });
+    if (error) authMelding(vertaalAuth(error)); else authMelding("Als dit e-mailadres een account heeft, sturen we je een link om een nieuw wachtwoord te kiezen.", true);
+  });
+  document.getElementById("authgo").addEventListener("click", async () => {
+    const email = document.getElementById("authmail").value.trim();
+    const ww = document.getElementById("authww").value;
+    if (!email || !ww) { authMelding("Vul je e-mailadres en wachtwoord in."); return; }
+    if (reg && ww.length < 8) { authMelding("Kies een wachtwoord van minimaal 8 tekens."); return; }
+    if (reg && ww !== document.getElementById("authww2").value) { authMelding("De twee wachtwoorden zijn niet gelijk. Probeer het opnieuw."); return; }
+    const knop = document.getElementById("authgo");
+    knop.disabled = true;
+    try {
+      if (reg) {
+        const { data, error } = await sb.auth.signUp({ email, password: ww, options: { emailRedirectTo: terugUrl } });
+        if (error) { authMelding(vertaalAuth(error)); return; }
+        if (data.session) { await naInloggen(data.session.user); return; }
+        authMelding("Je account is aangemaakt. We hebben een bevestigingsmail gestuurd. Klik op de link in die mail en log daarna in.", true);
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password: ww });
+        if (error) { authMelding(vertaalAuth(error)); return; }
+        await naInloggen(data.user);
+      }
+    } catch (e) { authMelding(foutTekst(e)); }
+    finally { const k = document.getElementById("authgo"); if (k) k.disabled = false; }
+  });
+}
+function toonNieuwWachtwoord() {
+  document.getElementById("app").innerHTML = `
+    <div class="card auth">
+      <h2>Nieuw wachtwoord kiezen</h2>
+      <div id="authmsg" class="verborgen"></div>
+      <label for="nieuwww">Nieuw wachtwoord (minimaal 8 tekens)</label>
+      <input type="password" id="nieuwww" autocomplete="new-password">
+      <label for="nieuwww2">Herhaal wachtwoord</label>
+      <input type="password" id="nieuwww2" autocomplete="new-password">
+      <label class="toonww"><input type="checkbox" id="toonww"> Toon wachtwoord</label>
+      <br><br><button id="nieuwgo">Opslaan</button>
+    </div>`;
+  koppelToonWw();
+  document.querySelectorAll("#app .auth input").forEach(i => i.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("nieuwgo").click(); }
+  }));
+  document.getElementById("nieuwgo").addEventListener("click", async () => {
+    const ww = document.getElementById("nieuwww").value;
+    if (ww.length < 8) { authMelding("Kies een wachtwoord van minimaal 8 tekens."); return; }
+    if (ww !== document.getElementById("nieuwww2").value) { authMelding("De twee wachtwoorden zijn niet gelijk. Probeer het opnieuw."); return; }
+    const { data, error } = await sb.auth.updateUser({ password: ww });
+    if (error) { authMelding(vertaalAuth(error)); return; }
+    history.replaceState(null, "", location.pathname);
+    await naInloggen(data.user);
+  });
+}
+function toonAccount() {
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <h2>Account</h2>
+      <p>Je bent ingelogd als <b>${veilig(gebruiker.email || "")}</b>.</p>
+      <button class="licht" id="uitlog">Uitloggen</button>
+    </div>
+    <div class="card">
+      <h2>Account verwijderen</h2>
+      <p class="klein" style="margin-top:0">Hiermee verwijder je je account met al je beoordelingen, wedstrijden en gekoppelde clubs. Dit kun je niet ongedaan maken.</p>
+      <button class="gevaar" id="accweg">Verwijder mijn account</button>
+    </div>`;
+  document.getElementById("uitlog").addEventListener("click", () => uitvoeren(uitloggen));
+  document.getElementById("accweg").addEventListener("click", () => {
+    bevestig("Weet je zeker dat je je account en al je gegevens wilt verwijderen?", "Verwijderen", () => uitvoeren(async () => {
+      const { error } = await sb.rpc("verwijder_mijn_account");
+      if (error) throw error;
+      await uitloggen();
+    }));
+  });
+}
+async function uitloggen() {
+  await sb.auth.signOut();
+  gebruiker = null; gast = false; clubs = []; clubIndex = new Map(); eigenIds = []; blokkades = new Map();
+  wedstrijdenCache = []; gemeldIds = new Set(); mijnIds = new Set();
+  dataKlaar = false; popupGetoond = false; authModus = "inloggen"; pagina = "start";
+  formulier = null; bewerk = null; geselecteerd = null;
+  menuMarkeren(); toonInlog();
+}
+
+// ---------- Starten ----------
+let openingKlaar = false, dataKlaar = false, popupGetoond = false;
+const herstelLink = /type=recovery/.test(location.hash);
+function probeerPopup() { if (dataKlaar && !popupGetoond) { popupGetoond = true; toonPopup(); } }
+
+async function naInloggen(user) {
+  gebruiker = user; gast = false;
+  const app = document.getElementById("app");
+  app.innerHTML = '<div class="card"><p class="klein" style="margin:0">Gegevens laden...</p></div>';
+  try { await laadAlles(); }
+  catch (e) {
+    app.innerHTML = '<div class="card"><h2>Laden mislukt</h2><p>' + veilig(foutTekst(e)) + '</p><button id="opnieuw">Opnieuw proberen</button></div>';
+    document.getElementById("opnieuw").addEventListener("click", () => naInloggen(user));
+    return;
+  }
+  dataKlaar = true; accountSessie = false; pagina = "start";
+  menuMarkeren();
+  toonLijst();
+  if (openingKlaar) probeerPopup();
+}
+async function opstarten() {
+  if (!sb) {
+    document.getElementById("app").innerHTML = '<div class="card"><h2>Geen verbinding</h2><p>De app kan de database niet laden. Controleer je internetverbinding en ververs de pagina.</p></div>';
+    return;
+  }
+  sb.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") toonNieuwWachtwoord(); });
+  if (herstelLink) { toonNieuwWachtwoord(); return; }
+  const { data } = await sb.auth.getSession();
+  if (data.session) await naInloggen(data.session.user); else toonInlog();
+}
+
+datumRegelTonen();
+opstarten().catch(e => { document.getElementById("app").innerHTML = '<div class="card"><h2>Fout</h2><p>' + veilig(foutTekst(e)) + '</p></div>'; });
+
+// Openingsscherm: 2,5 seconden, daarna automatisch naar de app
+setTimeout(() => {
+  const opening = document.getElementById("opening");
+  openingKlaar = true;
+  probeerPopup();   // staat al klaar onder het openingsscherm, zodat er geen tussenscherm zichtbaar is
+  opening.classList.add("weg");
+  setTimeout(() => { opening.remove(); }, 400);
+}, 2500);
+</script>
+</body>
+</html>
